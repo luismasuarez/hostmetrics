@@ -23,6 +23,8 @@ _Nada todavía._
   sale sin firmar.
 - `.github/workflows/release.yml`: tag `v*` → binarios musl x86_64/aarch64,
   `.deb` amd64, APK/AAB Android, `SHA256SUMS` y GitHub Release.
+- `.deb` reproducible también con `SOURCE_DATE_EPOCH` en el futuro: los
+  `md5sums` se generan antes de normalizar los timestamps del árbol.
 - CI compila `assembleRelease` en cada PR para detectar regresiones de R8.
 - `docs/release.md` con versionado, artefactos, firma local/CI, verificación,
   reproducibilidad y rollback; ADR-0013.

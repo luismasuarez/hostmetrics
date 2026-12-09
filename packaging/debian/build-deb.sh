@@ -95,8 +95,9 @@ install -m 0755 "$ROOT/packaging/debian/postinst" "$DEBIAN/postinst"
 install -m 0755 "$ROOT/packaging/debian/prerm" "$DEBIAN/prerm"
 install -m 0755 "$ROOT/packaging/debian/postrm" "$DEBIAN/postrm"
 
-# Normalize metadata so two builds of the same binary are byte-identical.
-find "$PKGROOT" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+# Generate md5sums before normalizing timestamps: the file is created after the
+# payload, and if SOURCE_DATE_EPOCH is in the future (clock skew), leaving it
+# untouched would make dpkg-deb embed different mtimes on each build.
 (
     cd "$PKGROOT"
     find . -type f ! -path './DEBIAN/*' -printf '%P\0' \
@@ -104,6 +105,9 @@ find "$PKGROOT" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
         | xargs -0 md5sum > DEBIAN/md5sums
 )
 chmod 0644 "$DEBIAN/md5sums"
+
+# Normalize metadata so two builds of the same binary are byte-identical.
+find "$PKGROOT" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
 mkdir -p "$OUTPUT_DIR"
 OUTPUT="$OUTPUT_DIR/${PACKAGE}.deb"
