@@ -1,6 +1,6 @@
 # Deep Plan — Hostmetrics (Phase A)
 
-> **Estado:** Phase A cerrada. Phase B: **M0 completado** (2026-12-08), **M1 completado** (2026-12-09), **M2 completado** (2026-12-09), **M3 completado** (2026-12-09) y **M4 completado** (2026-12-09). Siguiente: **release v0.1.0**.
+> **Estado:** Phase A cerrada. Phase B: **M0 completado** (2026-12-08), **M1 completado** (2026-12-09), **M2 completado** (2026-12-09), **M3 completado** (2026-12-09), **M4 completado** (2026-12-09) y **M5 completado** (2026-12-09, v0.1.0).
 > **Fecha:** 2026-12-09
 > **Carpeta:** `/home/luisma/dev/active/hostmetrics`
 > **Nota:** el plan nació como “Hostscope”; el nombre definitivo es **Hostmetrics**.
@@ -136,6 +136,7 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 | **M2** ✅ | Red/discos/GPU/componentes/batería/apps + SSE + OpenAPI + política de redacción + audit + docs | Paridad de datos Linux; OpenAPI lint; SSE; tests de contrato (verde 2026-12-09) |
 | **M3** ✅ | Packaging `.deb`, builds musl x86_64/aarch64, hardening, benches, fuzz, docs de operaciones | `systemd-analyze security` 1.9, `testssl.sh`, benchmarks, `.deb` reproducible; cross-build y fuzz en CI (verde local 2026-12-09) |
 | **M4** ✅ | App Android Kotlin/Compose | Vertical slice contra el contrato v1; pairing/pinning/Keystore, SSE con polling de respaldo, 19 tests y build en CI (verde 2026-12-09) |
+| **M5** ✅ | Release v0.1.0 | R8+firma, workflow de release por tag, binarios musl, `.deb`, APK/AAB, `SHA256SUMS`, docs y ADR (verde 2026-12-09) |
 
 **M0 completado (2026-12-08):**
 
@@ -255,14 +256,36 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 `.deb` y el APK; antes de publicar, decidir firma de release, activar R8 y
 evaluar tests instrumentados y foreground service.
 
+**M5 completado (2026-12-09) — v0.1.0:**
+
+- Android `release` con R8, `shrinkResources` y `proguard-rules.pro`; APK de
+  release ~1,7 MB frente a ~12 MB de debug. Reglas para
+  kotlinx.serialization, OkHttp, Compose y ZXing.
+- Firma fuera del repositorio: `build.gradle.kts` lee
+  `HOSTMETRICS_KEYSTORE_PROPERTIES` o
+  `~/.config/hostmetrics/android-release.properties`; sin archivo el APK sale
+  sin firmar y CI sigue pudiendo validar R8.
+- `.github/workflows/release.yml`: tag `v*` → binarios musl x86_64/aarch64,
+  `.deb` amd64, APK/AAB, `SHA256SUMS` y GitHub Release con notas generadas.
+- CI Android compila `assembleRelease` en cada PR para detectar regresiones de
+  R8 sin necesitar la clave.
+- `docs/release.md` (versionado, artefactos, firma local/CI, verificación,
+  reproducibilidad y rollback) y ADR-0013.
+- Validación en Samsung A54 con el APK firmado: instalación, arranque, pairing,
+  deserialización con R8, SSE y snapshot.
+
+**Siguiente paso: v0.1.x.** Publicar `v0.1.0`, y después decidir M6:
+foreground service para Doze, tests instrumentados, actualización in-app y
+hardening adicional del agente.
+
 ## 9. Estructura objetivo (resumen)
 
 ```
 hostmetrics/
 ├─ Cargo.toml, rust-toolchain.toml, rustfmt.toml, clippy.toml, deny.toml
-├─ .github/workflows/ci.yml
-├─ docs/{architecture,api,security,plugins,operations,android}.md
-├─ docs/decisions/ADR-0001..0012*.md
+├─ .github/workflows/{ci,release}.yml
+├─ docs/{architecture,api,security,plugins,operations,android,release}.md
+├─ docs/decisions/ADR-0001..0013*.md
 ├─ docs/validation/m3.md
 ├─ openapi/openapi.json
 ├─ crates/
@@ -345,21 +368,23 @@ Detalle de módulos: `core` (sampler, schedule, merge); `collectors` (host, cpu,
 ## 12. Handoff para la próxima sesión
 
 1. Leer este `ROADMAP.md` y respetar las decisiones congeladas.
-2. M0, M1, M2, M3 y M4 están completados; Phase B queda cerrada y el siguiente
-   hito es la **release v0.1.0**.
-3. Antes de publicar: decidir firma de release del APK, activar R8/minify,
-   evaluar tests instrumentados y foreground service, y verificar el `.deb` y
-   el binario musl en un host limpio.
-4. Conserva el contrato `/api/v1` y el vertical slice: `/health`, `/ready`,
+2. M0–M5 están completados; la v0.1.0 se publica empujando el tag `v0.1.0`
+   (ver `docs/release.md`).
+3. La firma Android vive fuera del repo; en CI se configura con los secretos
+   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
+   y `ANDROID_KEY_PASSWORD`.
+4. Próximo milestone (M6) a decidir: foreground service para Doze, tests
+   instrumentados, actualización in-app y hardening adicional del agente.
+5. Conserva el contrato `/api/v1` y el vertical slice: `/health`, `/ready`,
    `/info`, `/snapshot`, `/processes`, `/events`, pairing, rotación y apagado
    ordenado.
-5. No copiar código de Resources. Solo UX y nombres de métricas.
-6. No hacer commit ni push sin pedido explícito.
+6. No copiar código de Resources. Solo UX y nombres de métricas.
+7. No hacer commit ni push sin pedido explícito.
 
 **Prompt sugerido para la nueva sesión:**
 
 ```text
 Continúa Hostmetrics en /home/luisma/dev/active/hostmetrics.
-Lee ROADMAP.md. M0–M4 están completados; prepara la release v0.1.0.
-Respeta las decisiones congeladas y no copies código de Resources.
+Lee ROADMAP.md. M0–M5 están completados y la v0.1.0 está lista para publicar.
+Propón y ejecuta M6 respetando las decisiones congeladas.
 ```

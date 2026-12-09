@@ -6,7 +6,28 @@ Todos los cambios relevantes se documentan aquí. El formato sigue
 
 ## [Unreleased]
 
+_Nada todavía._
+
+## [0.1.0] - 2026-12-09
+
 ### Added
+
+#### M5 — release v0.1.0 (2026-12-09)
+
+- Build `release` de Android con R8, `shrinkResources` y reglas ProGuard para
+  kotlinx.serialization, OkHttp y ZXing; APK de release de ~1,7 MB frente a
+  ~12 MB de debug.
+- Firma Android fuera del repositorio: `build.gradle.kts` lee
+  `HOSTMETRICS_KEYSTORE_PROPERTIES` o
+  `~/.config/hostmetrics/android-release.properties`; sin archivo, el build
+  sale sin firmar.
+- `.github/workflows/release.yml`: tag `v*` → binarios musl x86_64/aarch64,
+  `.deb` amd64, APK/AAB Android, `SHA256SUMS` y GitHub Release.
+- CI compila `assembleRelease` en cada PR para detectar regresiones de R8.
+- `docs/release.md` con versionado, artefactos, firma local/CI, verificación,
+  reproducibilidad y rollback; ADR-0013.
+- Validación del APK firmado en Samsung A54: arranque, pairing, deserialización
+  con R8 activo, SSE y snapshot.
 
 #### M4 — app Android Kotlin/Compose (2026-12-09)
 
@@ -144,6 +165,10 @@ Todos los cambios relevantes se documentan aquí. El formato sigue
 
 ### Gates
 
+- M5 local verde (2026-12-09): `./gradlew assembleRelease` firmado
+  (`apksigner verify`), instalación del APK de release, pairing, SSE y
+  snapshot con R8 activo; `cargo fmt` y `cargo test --workspace` en verde.
+- M5 CI: workflow `Release` en tags `v*` y `assembleRelease` en el job Android.
 - M4 local verde (2026-12-09): `./gradlew testDebugUnitTest` (19 tests),
   `./gradlew assembleDebug`, instalación en Samsung A54 con pairing real,
   SSE/polling, navegación por todas las secciones y rotación de token sin

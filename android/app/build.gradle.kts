@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -5,6 +6,22 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+val appVersionName = "0.1.0"
+val appVersionCode = 1
+
+// Release signing lives outside the repository. Point HOSTMETRICS_KEYSTORE_PROPERTIES
+// at a properties file with storeFile/storePassword/keyAlias/keyPassword, or place it
+// at ~/.config/hostmetrics/android-release.properties. Without it, release builds are
+// unsigned and debug builds are unaffected.
+val keystoreProperties = Properties().apply {
+    val path = System.getenv("HOSTMETRICS_KEYSTORE_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/.config/hostmetrics/android-release.properties"
+    val propertiesFile = file(path)
+    if (propertiesFile.exists()) {
+        propertiesFile.inputStream().use { load(it) }
+    }
 }
 
 android {
@@ -15,11 +32,34 @@ android {
         applicationId = "dev.hostmetrics.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "USER_AGENT", "\"hostmetrics-android/0.1.0\"")
+        buildConfigField("String", "USER_AGENT", "\"hostmetrics-android/$appVersionName\"")
+    }
+
+    signingConfigs {
+        if (keystoreProperties.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     buildFeatures {

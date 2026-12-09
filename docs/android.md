@@ -117,9 +117,19 @@ adb shell am start -n dev.hostmetrics.app/.MainActivity
 
 Requisitos: JDK 17, Android SDK 36 y Gradle wrapper 8.13.
 
-El build de release todavía no está configurado: no hay firma de release ni
-R8/minify. Para distribuir fuera de depuración hay que añadir un keystore y un
-`release` buildType antes de la v0.1.0.
+### Release
+
+```bash
+cd android
+./gradlew assembleRelease   # APK firmado o unsigned si no hay keystore
+./gradlew bundleRelease     # AAB
+```
+
+La firma se lee de `~/.config/hostmetrics/android-release.properties` o del
+archivo que indique `HOSTMETRICS_KEYSTORE_PROPERTIES`. Sin ese archivo, el
+resultado es `app-release-unsigned.apk`. R8 está activo con
+`proguard-rules.pro`; el proceso completo de firma, secretos de CI y
+publicación está en [docs/release.md](release.md).
 
 ## Probar contra un agente real
 
@@ -140,8 +150,15 @@ antes de vincular.
 - `./gradlew testDebugUnitTest`: **19 tests, 0 fallos** (DTOs, SSE, fingerprint,
   QR, formato y ViewModel).
 - `./gradlew assembleDebug`: APK de debug compilado.
-- Prueba en dispositivo real (Samsung A54, SM-A546E, Android 17): pairing
-  manual con `Probar TLS`, SSE con datos reales, navegación por resumen,
+- `./gradlew assembleRelease`: APK de release con R8 y recursos reducidos
+  (~1,7 MB frente a ~12 MB de debug), firmado si existe
+  `~/.config/hostmetrics/android-release.properties` o
+  `HOSTMETRICS_KEYSTORE_PROPERTIES`.
+- `apksigner verify --print-certs`: firma v2 válida con el certificado
+  `CN=Hostmetrics`.
+- Prueba en dispositivo real (Samsung A54, SM-A546E, Android 17): instalación
+  del APK de release, arranque, pairing manual con `Probar TLS`,
+  deserialización con R8 activo, SSE con datos reales, navegación por resumen,
   recursos, apps/procesos, detalle, red, sensores y host, búsqueda de procesos
   y rotación de token.
 - La rotación de token se probó tras corregir el cierre del pool TLS: el

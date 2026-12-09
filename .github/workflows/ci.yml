@@ -66,6 +66,9 @@ jobs:
       - name: Assemble debug APK
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
+      - name: Assemble release (R8, unsigned without keystore)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

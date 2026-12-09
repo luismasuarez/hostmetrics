@@ -4,3 +4,6 @@ local.properties
 *.iml
 .idea/
 captures/
+*.jks
+*.keystore
+keystore.properties

@@ -3,10 +3,23 @@
 Agente headless en Rust que expone métricas de un host Linux a una app Android
 Kotlin/Compose mediante HTTPS con pairing y tokens.
 
-**Estado:** M4 completado (2026-12-09). Phase B cerrada: agente Linux con
-todos los colectores, SSE, OpenAPI 3.1, pairing, rotación de token, `.deb`
-reproducible, builds musl, hardening systemd, benches, fuzz y app Android
-Kotlin/Compose contra el contrato v1.
+**Estado:** v0.1.0 (2026-12-09). Phase B cerrada: agente Linux con todos los
+colectores, SSE, OpenAPI 3.1, pairing, rotación de token, `.deb` reproducible,
+builds musl, hardening systemd, benches, fuzz y app Android Kotlin/Compose
+contra el contrato v1.
+
+## Release v0.1.0
+
+Un tag `v*` publica binarios musl x86_64/aarch64, `.deb` amd64, APK/AAB de
+Android, `SHA256SUMS` y notas generadas en GitHub Releases.
+
+```bash
+git tag -a v0.1.0 -m "Hostmetrics 0.1.0"
+git push origin v0.1.0
+```
+
+La firma Android vive fuera del repositorio y se configura en CI con secretos;
+el proceso completo está en [docs/release.md](docs/release.md).
 
 ## Qué incluye M4
 
@@ -149,6 +162,7 @@ Android SDK 36 y Gradle wrapper 8.13.
 - Contrato HTTP: [docs/api.md](docs/api.md)
 - Operación, instalación y systemd: [docs/operations.md](docs/operations.md)
 - App Android: [docs/android.md](docs/android.md)
+- Release y firma: [docs/release.md](docs/release.md)
 - Validación de M3: [docs/validation/m3.md](docs/validation/m3.md)
 - ADRs: [docs/decisions](docs/decisions)
 - OpenAPI generado: [openapi/openapi.json](openapi/openapi.json)
@@ -181,6 +195,7 @@ La app Android se valida con:
 cd android
 ./gradlew testDebugUnitTest
 ./gradlew assembleDebug
+./gradlew assembleRelease   # R8; firmado si hay keystore
 ```
 
 ## Licencia
