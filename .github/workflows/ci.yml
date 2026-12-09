@@ -162,13 +162,18 @@ jobs:
           /tmp/hostmetrics-deb/usr/bin/hostmetrics --version
       - name: Reproducibility
         run: |
-          first="$(sha256sum target/deb/*.deb | cut -d' ' -f1)"
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          packaging/debian/build-deb.sh \
+            --target x86_64-unknown-linux-musl \
+            --output-dir target/deb-first
           packaging/debian/build-deb.sh \
             --target x86_64-unknown-linux-musl \
             --output-dir target/deb-second
+          first="$(sha256sum target/deb-first/*.deb | cut -d' ' -f1)"
           second="$(sha256sum target/deb-second/*.deb | cut -d' ' -f1)"
+          echo "first:  $first"
+          echo "second: $second"
           test "$first" = "$second"
-          echo "reproducible sha256: $first"
       - name: Clean-install check
         run: |
           docker run --rm -v "$PWD/target/deb:/deb:ro" debian:stable-slim \

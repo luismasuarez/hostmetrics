@@ -29,6 +29,9 @@ fi
 "$BIN" --config "$CONFIG" run >"$LOG" 2>&1 &
 PID=$!
 
+# Pipes are avoided on purpose: curl/openssl can fail with SIGPIPE when grep -q
+# exits after the first match, and `set -o pipefail` would turn that into a
+# spurious failure.
 healthy=""
 for _ in $(seq 1 100); do
     if ! kill -0 "$PID" 2>/dev/null; then
@@ -36,9 +39,13 @@ for _ in $(seq 1 100); do
         cat "$LOG" >&2
         exit 1
     fi
-    if curl -sk --max-time 2 "https://127.0.0.1:$PORT/health" | grep -q '"status":"ok"'; then
-        healthy="yes"
-        break
+    if health="$(curl -sk --max-time 2 "https://127.0.0.1:$PORT/health")"; then
+        case "$health" in
+            *'"status":"ok"'*)
+                healthy="yes"
+                break
+                ;;
+        esac
     fi
     sleep 0.1
 done
@@ -48,16 +55,20 @@ if [ -z "$healthy" ]; then
     exit 1
 fi
 
-curl -sk --fail "https://127.0.0.1:$PORT/openapi.json" | grep -q '"openapi"'
-curl -sk --fail "https://127.0.0.1:$PORT/ready" >/dev/null
+curl -sk --fail "https://127.0.0.1:$PORT/openapi.json" -o "$WORKDIR/openapi.json"
+grep -q '"openapi"' "$WORKDIR/openapi.json"
+curl -sk --fail "https://127.0.0.1:$PORT/ready" -o /dev/null
 
 if command -v openssl >/dev/null 2>&1; then
-    openssl s_client -connect "127.0.0.1:$PORT" -tls1_2 </dev/null 2>/dev/null \
-        | grep -q 'Protocol *: TLSv1.2'
-    if openssl s_client -connect "127.0.0.1:$PORT" -tls1_1 </dev/null 2>/dev/null \
-        | grep -q 'Protocol *: TLSv1.1'; then
-        echo "TLS 1.1 must not be negotiated" >&2
-        exit 1
+    openssl s_client -connect "127.0.0.1:$PORT" -tls1_2 </dev/null \
+        >"$WORKDIR/tls12.txt" 2>/dev/null || true
+    grep -q 'Protocol *: TLSv1.2' "$WORKDIR/tls12.txt"
+    if openssl s_client -connect "127.0.0.1:$PORT" -tls1_1 </dev/null \
+        >"$WORKDIR/tls11.txt" 2>/dev/null; then
+        if grep -q 'Protocol *: TLSv1.1' "$WORKDIR/tls11.txt"; then
+            echo "TLS 1.1 must not be negotiated" >&2
+            exit 1
+        fi
     fi
 fi
 
