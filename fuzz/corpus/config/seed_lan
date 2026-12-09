@@ -1,0 +1,6 @@
+[server]
+bind = "0.0.0.0"
+lan = true
+
+[storage]
+data_dir = "/var/lib/hostmetrics"

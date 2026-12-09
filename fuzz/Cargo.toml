@@ -1,0 +1,63 @@
+[package]
+name = "hostmetrics-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+rust-version = "1.95"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+hostmetrics-auth = { path = "../crates/hostmetrics-auth" }
+hostmetrics-collectors = { path = "../crates/hostmetrics-collectors" }
+hostmetrics-daemon = { path = "../crates/hostmetrics-daemon" }
+hostmetrics-model = { path = "../crates/hostmetrics-model" }
+hostmetrics-server = { path = "../crates/hostmetrics-server" }
+serde_json = "1.0.157"
+toml = "1.2.3"
+
+[[bin]]
+name = "meminfo"
+path = "fuzz_targets/meminfo.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "diskstats"
+path = "fuzz_targets/diskstats.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "battery"
+path = "fuzz_targets/battery.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pairing"
+path = "fuzz_targets/pairing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "config"
+path = "fuzz_targets/config.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "api_json"
+path = "fuzz_targets/api_json.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

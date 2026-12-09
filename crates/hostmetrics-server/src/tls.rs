@@ -9,7 +9,7 @@ use std::time::Duration as StdDuration;
 use axum::Router;
 use axum_server::Handle;
 use axum_server::tls_rustls::RustlsConfig;
-use rcgen::{CertificateParams, DnType, KeyPair};
+use rcgen::{CertificateParams, DnType, KeyPair, PKCS_ECDSA_P256_SHA256};
 use rustls_pki_types::CertificateDer;
 use rustls_pki_types::pem::PemObject;
 use sha2::{Digest, Sha256};
@@ -135,7 +135,7 @@ impl TlsIdentity {
         params.not_before = OffsetDateTime::now_utc() - time::Duration::days(1);
         params.not_after = OffsetDateTime::now_utc() + time::Duration::days(VALIDITY_DAYS);
 
-        let key_pair = KeyPair::generate()?;
+        let key_pair = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256)?;
         let certificate = params.self_signed(&key_pair)?;
         let fingerprint_sha256 = fingerprint(certificate.der().as_ref());
 

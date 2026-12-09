@@ -46,3 +46,143 @@ jobs:
       - uses: rustsec/audit-check@v2.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  android:
+    name: android build and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK packages
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostmetrics-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  systemd-security:
+    name: systemd hardening
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analyze the shipped unit
+        run: |
+          systemd-analyze security --offline=yes --threshold=3 \
+            packaging/systemd/hostmetrics.service
+
+  cross-build:
+    name: musl ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-unknown-linux-musl
+          - aarch64-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: 0.15.2
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+      - name: Install cargo-zigbuild
+        run: cargo install cargo-zigbuild --locked
+      - name: Build
+        run: >-
+          cargo zigbuild --release --locked
+          -p hostmetrics-daemon --target ${{ matrix.target }}
+      - name: Inspect artifact
+        run: |
+          file target/${{ matrix.target }}/release/hostmetrics
+          if file target/${{ matrix.target }}/release/hostmetrics | grep -q 'dynamically linked'; then
+            echo "musl binary must be static" >&2
+            exit 1
+          fi
+      - name: TLS smoke test (x86_64)
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: scripts/smoke-tls.sh target/${{ matrix.target }}/release/hostmetrics
+
+  packaging:
+    name: .deb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: 0.15.2
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+      - name: Install cargo-zigbuild
+        run: cargo install cargo-zigbuild --locked
+      - name: Build static binary
+        run: >-
+          cargo zigbuild --release --locked
+          -p hostmetrics-daemon --target x86_64-unknown-linux-musl
+      - name: Build package
+        run: >-
+          packaging/debian/build-deb.sh
+          --target x86_64-unknown-linux-musl
+      - name: Inspect package
+        run: |
+          deb="$(find target/deb -name '*.deb' -print -quit)"
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb"
+          mkdir -p /tmp/hostmetrics-deb
+          dpkg-deb -x "$deb" /tmp/hostmetrics-deb
+          /tmp/hostmetrics-deb/usr/bin/hostmetrics --version
+      - name: Reproducibility
+        run: |
+          first="$(sha256sum target/deb/*.deb | cut -d' ' -f1)"
+          packaging/debian/build-deb.sh \
+            --target x86_64-unknown-linux-musl \
+            --output-dir target/deb-second
+          second="$(sha256sum target/deb-second/*.deb | cut -d' ' -f1)"
+          test "$first" = "$second"
+          echo "reproducible sha256: $first"
+      - name: Clean-install check
+        run: |
+          docker run --rm -v "$PWD/target/deb:/deb:ro" debian:stable-slim \
+            sh -c 'dpkg -i /deb/*.deb && hostmetrics --version'
+
+  benches:
+    name: benches compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+      - name: Build benchmarks
+        run: cargo bench --workspace --no-run
+
+  fuzz-build:
+    name: fuzz targets compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: Build fuzzers
+        run: cargo +nightly fuzz build

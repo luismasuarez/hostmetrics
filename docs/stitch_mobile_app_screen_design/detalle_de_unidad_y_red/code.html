@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostmetrics — Detalle de Unidad y Red</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6345FF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4E33D8',
+        'secondary': '#8C5FFF',
+        'tertiary': '#3B82F6',
+        'info': '#3B82F6',
+        'info-strong': '#2F6FE0',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'neutral': '#0B0C10',
+        'surface': '#12131A',
+        'surface-elevated': '#181922',
+        'border': '#232530',
+        'on-surface': '#FFFFFF',
+        'text-subtle': '#9CA3AF',
+        'text-alt': '#A1A1AA',
+        'text-muted': '#6B7280',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '32px',
+        'gutter': '24px',
+        'card': '20px',
+        'gap': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'lead': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['36px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'lead': ['18px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label': ['12px', { lineHeight: '1.0', letterSpacing: '0em', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-neutral max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-md py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <a href="../detalle-recursos/DetalleRecursos.html" aria-label="Volver a Detalle de Recursos" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-surface-elevated hover:bg-surface border border-border text-on-surface rounded-sm transition-colors duration-150 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="lead" class="font-lead text-lead text-on-surface truncate">enp2s0 · Ethernet</h1>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate">RTL8111/8168/8211/8411 Gigabit</p>
+        </div>
+      </div>
+
+      <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" role="status" class="inline-flex items-center px-sm py-xs bg-info-strong text-on-primary rounded-full uppercase shrink-0">
+        <span data-design-text-token="label" class="font-label text-label font-semibold">READ-ONLY</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-md pb-24 flex flex-col gap-md">
+
+      <!-- Interface Switcher Pills -->
+      <div class="flex items-center gap-xs overflow-x-auto pb-xs" role="tablist" aria-label="Seleccionar interfaz o unidad">
+        <button type="button" role="tab" aria-selected="true" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs bg-primary/20 border border-primary text-on-surface rounded-full shrink-0">
+          <span data-design-text-token="label" class="font-label text-label font-medium">enp2s0</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs bg-surface-elevated border border-border text-text-subtle hover:text-on-surface rounded-full shrink-0">
+          <span data-design-text-token="label" class="font-label text-label">wlp3s0 (Wi-Fi)</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs bg-surface-elevated border border-border text-text-subtle hover:text-on-surface rounded-full shrink-0">
+          <span data-design-text-token="label" class="font-label text-label">tailscale0</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs bg-surface-elevated border border-border text-text-subtle hover:text-on-surface rounded-full shrink-0">
+          <span data-design-text-token="label" class="font-label text-label">nvme1n1</span>
+        </button>
+      </div>
+
+      <!-- RX / TX Dual Charts Card -->
+      <section aria-label="Tráfico en tiempo real" class="bg-surface border border-border rounded-md p-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Recibiendo (RX)</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">12.07 kB/s · Máx: 31.18 kB/s</span>
+          </div>
+          <svg viewBox="0 0 300 52" class="w-full h-13" aria-hidden="true">
+            <path d="M0 36 L25 22 L50 34 L75 18 L100 38 L125 24 L150 30 L175 14 L200 32 L225 26 L250 18 L275 34 L300 22 L300 52 L0 52 Z" fill="#3B82F6" fill-opacity="0.22"></path>
+            <path d="M0 36 L25 22 L50 34 L75 18 L100 38 L125 24 L150 30 L175 14 L200 32 L225 26 L250 18 L275 34 L300 22" fill="none" stroke="#3B82F6" stroke-width="2"></path>
+          </svg>
+        </div>
+
+        <div class="pt-md border-t border-border flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Enviando (TX)</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">14.28 kB/s · Máx: 63.97 kB/s</span>
+          </div>
+          <svg viewBox="0 0 300 52" class="w-full h-13" aria-hidden="true">
+            <path d="M0 42 L25 40 L50 16 L75 38 L100 40 L125 32 L150 38 L175 34 L200 24 L225 36 L250 28 L275 40 L300 32 L300 52 L0 52 Z" fill="#8C5FFF" fill-opacity="0.22"></path>
+            <path d="M0 42 L25 40 L50 16 L75 38 L100 40 L125 32 L150 38 L175 34 L200 24 L225 36 L250 28 L275 40 L300 32" fill="none" stroke="#8C5FFF" stroke-width="2"></path>
+          </svg>
+        </div>
+
+        <div class="pt-sm border-t border-border grid grid-cols-2 gap-md">
+          <div>
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle block">Total recibido</span>
+            <span data-design-text-token="lead" class="font-lead text-lead text-on-surface tabular-nums">2.55 GB</span>
+          </div>
+          <div>
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle block">Total enviado</span>
+            <span data-design-text-token="lead" class="font-lead text-lead text-on-surface tabular-nums">737.51 MB</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hardware Properties -->
+      <section aria-label="Propiedades de la interfaz" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">Propiedades</h2>
+        <ul data-component-id="list-single" data-component-type="list" data-component-variant="single-line" class="bg-surface border border-border rounded-md divide-y divide-border">
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Productor</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface text-right">Realtek Semiconductor Co., Ltd.</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Controlador usado</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface">r8169</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Interfaz</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface">enp2s0</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Dirección IP</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface tabular-nums">192.168.1.42</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Dirección física (MAC)</span>
+            <span data-design-text-token="body" class="font-body text-body text-text-subtle">Oculta por [privacy]</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Velocidad de conexión</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface tabular-nums">100.00 Mb/s</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shared Shell) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border max-w-md mx-auto">
+      <ul class="grid grid-cols-4">
+        <li>
+          <a href="../resumen-host/ResumenHost.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label" class="font-label text-label">Resumen</span>
+          </a>
+        </li>
+        <li>
+          <a href="../detalle-recursos/DetalleRecursos.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs bg-primary/20 text-on-surface border-t-2 border-primary">
+            <span class="material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label" class="font-label text-label font-medium">Recursos</span>
+          </a>
+        </li>
+        <li>
+          <a href="../apps-procesos/AppsProcesos.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">apps</span>
+            <span data-design-text-token="label" class="font-label text-label">Apps</span>
+          </a>
+        </li>
+        <li>
+          <a href="../host-conexion/HostConexion.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dns</span>
+            <span data-design-text-token="label" class="font-label text-label">Host</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+</body></html>

@@ -1,5 +1,6 @@
 [Unit]
 Description=Hostmetrics agent
+Documentation=file:///usr/share/doc/hostmetrics/README.md
 After=network-online.target
 Wants=network-online.target
 
@@ -16,19 +17,37 @@ ConfigurationDirectory=hostmetrics
 ConfigurationDirectoryMode=0755
 UMask=0077
 
-# Baseline hardening. Validate with `systemd-analyze security` before shipping
-# a package; see M3 in ROADMAP.md.
+# Hardening validated with `systemd-analyze security --offline=yes`.
+# The service is read-only over the network: no capabilities, no new
+# privileges and a strict system view.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 RestrictNamespaces=true
+RestrictRealtime=true
 RestrictSUIDSGID=true
 LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=
 AmbientCapabilities=
-SystemCallArchitectures=native
+
+# Deliberately not set:
+# - PrivateDevices/DevicePolicy would hide /dev/dri and NVIDIA nodes that the
+#   GPU collector probes; a missing GPU is reported as unavailable, not fatal.
+# - ProtectProc/ProcSubset would hide the host process table and /proc/stat,
+#   which are the agent's input.
+# - MemoryDenyWriteExecute can break vendor GPU libraries that JIT; the syscall
+#   filter already blocks hostile behavior.
 
 [Install]
 WantedBy=multi-user.target

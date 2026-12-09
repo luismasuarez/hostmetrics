@@ -184,7 +184,7 @@ Los procesos exponen `pid`, `parent_pid`, `name`, `status`, `cpu_percent`,
 `memory_bytes`, `virtual_memory_bytes`, `start_time`, `run_time_secs`,
 `executable`, `user`, `cmdline`, `gpu_percent` y `gpu_memory_bytes`. `user` y
 `cmdline` dependen de la política de privacidad (ver abajo). Los campos GPU de
-proceso quedan en `null` en M2.
+proceso quedan en `null` en v1.
 
 ### `GET /api/v1/processes/{pid}`
 
@@ -251,7 +251,8 @@ El mismo identificador se devuelve en `x-request-id`. Los 401 incluyen
 | 500 | Fallo interno; el detalle no expone información sensible. |
 | 503 | `/ready` sin snapshot fresco. |
 
-## Fuera de la API en M2
+## Fuera de v1
 
-Quedan para M3: historial/time-series, Prometheus, Web UI, control de procesos,
-métricas GPU por proceso, compresión y packaging multiplataforma.
+Quedan fuera de la v1: historial/time-series, Prometheus, Web UI, control de
+procesos, métricas GPU por proceso, compresión y soporte de Windows/macOS. M3
+añadió packaging, builds musl, hardening y verificación; no amplió la API.

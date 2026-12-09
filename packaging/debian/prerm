@@ -1,0 +1,9 @@
+#!/bin/sh
+# Pre-removal: stop the service before its binary disappears.
+set -e
+
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    systemctl stop hostmetrics.service 2>/dev/null || true
+fi
+
+exit 0

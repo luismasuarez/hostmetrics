@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostmetrics — Detalle de Proceso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6345FF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4E33D8',
+        'secondary': '#8C5FFF',
+        'tertiary': '#3B82F6',
+        'info': '#3B82F6',
+        'info-strong': '#2F6FE0',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'neutral': '#0B0C10',
+        'surface': '#12131A',
+        'surface-elevated': '#181922',
+        'border': '#232530',
+        'on-surface': '#FFFFFF',
+        'text-subtle': '#9CA3AF',
+        'text-alt': '#A1A1AA',
+        'text-muted': '#6B7280',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '32px',
+        'gutter': '24px',
+        'card': '20px',
+        'gap': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'lead': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['36px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'lead': ['18px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label': ['12px', { lineHeight: '1.0', letterSpacing: '0em', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-neutral max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-md py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <a href="../apps-procesos/AppsProcesos.html" aria-label="Volver a Apps y Procesos" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-surface-elevated hover:bg-surface border border-border text-on-surface rounded-sm transition-colors duration-150 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="lead" class="font-lead text-lead text-on-surface truncate">hostmetrics-daemon</h1>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate tabular-nums">PID 1842 · /api/v1/processes/1842</p>
+        </div>
+      </div>
+
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs bg-success text-neutral rounded-full uppercase shrink-0">
+        <span data-design-text-token="label" class="font-label text-label font-semibold">RUNNING</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-md pb-24 flex flex-col gap-md">
+
+      <!-- CPU & Memory Live KPIs -->
+      <section aria-label="Consumo del proceso" class="grid grid-cols-2 gap-md">
+        <article class="bg-surface border border-border rounded-md p-md flex flex-col gap-sm">
+          <span data-design-text-token="label" class="font-label text-label text-text-subtle">Procesador</span>
+          <span data-design-text-token="lead" class="font-lead text-lead text-on-surface font-bold tabular-nums">2.4%</span>
+          <svg viewBox="0 0 120 28" class="w-full h-7" aria-hidden="true">
+            <path d="M0 22 L20 20 L40 16 L60 19 L80 14 L100 17 L120 15 L120 28 L0 28 Z" fill="#6345FF" fill-opacity="0.28"></path>
+            <path d="M0 22 L20 20 L40 16 L60 19 L80 14 L100 17 L120 15" fill="none" stroke="#6345FF" stroke-width="2"></path>
+          </svg>
+        </article>
+
+        <article class="bg-surface border border-border rounded-md p-md flex flex-col gap-sm">
+          <span data-design-text-token="label" class="font-label text-label text-text-subtle">Memoria RSS</span>
+          <span data-design-text-token="lead" class="font-lead text-lead text-on-surface font-bold tabular-nums">48.10 MB</span>
+          <svg viewBox="0 0 120 28" class="w-full h-7" aria-hidden="true">
+            <path d="M0 16 L30 16 L60 15 L90 15 L120 14 L120 28 L0 28 Z" fill="#8C5FFF" fill-opacity="0.28"></path>
+            <path d="M0 16 L30 16 L60 15 L90 15 L120 14" fill="none" stroke="#8C5FFF" stroke-width="2"></path>
+          </svg>
+        </article>
+      </section>
+
+      <!-- Process Metadata (/api/v1/processes/{pid}) -->
+      <section aria-label="Atributos del proceso" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">Información del proceso</h2>
+        <ul data-component-id="list-single" data-component-type="list" data-component-variant="single-line" class="bg-surface border border-border rounded-md divide-y divide-border">
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">PID / Parent PID</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface tabular-nums">1842 / 1 (systemd)</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Ejecutable</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface truncate">/usr/bin/hostmetrics</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Memoria virtual</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface tabular-nums">312.40 MB</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Tiempo en ejecución</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface tabular-nums">21:28:04</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Usuario</span>
+            <span data-design-text-token="body" class="font-body text-body text-text-subtle">Oculto por [privacy]</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Línea de comandos</span>
+            <span data-design-text-token="body" class="font-body text-body text-text-subtle">Oculta por [privacy]</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Uso de GPU</span>
+            <span data-design-text-token="body" class="font-body text-body text-text-subtle">N/A en v1</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Read-Only Notice -->
+      <section aria-label="Modo de solo lectura" class="bg-surface-elevated border border-border rounded-md p-md flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-info shrink-0" aria-hidden="true">info</span>
+        <p data-design-text-token="label" class="font-label text-label text-text-subtle">
+          Hostmetrics opera en modo read-only: la inspección remota no permite enviar señales ni terminar procesos.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shared Shell) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border max-w-md mx-auto">
+      <ul class="grid grid-cols-4">
+        <li>
+          <a href="../resumen-host/ResumenHost.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label" class="font-label text-label">Resumen</span>
+          </a>
+        </li>
+        <li>
+          <a href="../detalle-recursos/DetalleRecursos.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label" class="font-label text-label">Recursos</span>
+          </a>
+        </li>
+        <li>
+          <a href="../apps-procesos/AppsProcesos.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs bg-primary/20 text-on-surface border-t-2 border-primary">
+            <span class="material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">apps</span>
+            <span data-design-text-token="label" class="font-label text-label font-medium">Apps</span>
+          </a>
+        </li>
+        <li>
+          <a href="../host-conexion/HostConexion.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dns</span>
+            <span data-design-text-token="label" class="font-label text-label">Host</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+</body></html>

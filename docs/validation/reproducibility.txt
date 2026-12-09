@@ -1,0 +1,23 @@
+# Reproducibilidad del .deb
+
+Fecha: 2026-12-09
+Binario: `target/release/hostmetrics` (glibc x86_64; el paquete de release usa
+musl x86_64)
+Comando:
+
+```bash
+packaging/debian/build-deb.sh --binary target/release/hostmetrics \
+  --target x86_64-unknown-linux-gnu --output-dir target/deb-a
+packaging/debian/build-deb.sh --binary target/release/hostmetrics \
+  --target x86_64-unknown-linux-gnu --output-dir target/deb-b
+sha256sum target/deb-a/*.deb target/deb-b/*.deb
+```
+
+Salida:
+
+```text
+4df513e308c5fa39d07612a950e0d19b9540ddfe71c1e25d570afbef809f87a5  target/deb-a/hostmetrics_0.1.0-1_amd64.deb
+4df513e308c5fa39d07612a950e0d19b9540ddfe71c1e25d570afbef809f87a5  target/deb-b/hostmetrics_0.1.0-1_amd64.deb
+```
+
+Mismo SHA-256 en dos ejecuciones con el mismo binario y `SOURCE_DATE_EPOCH`.

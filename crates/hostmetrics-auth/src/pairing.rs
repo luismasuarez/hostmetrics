@@ -94,8 +94,12 @@ pub struct PairingGrant {
     pub expires_at: OffsetDateTime,
 }
 
-/// Computes the HMAC of a pairing code.
-pub(crate) fn compute_hmac(key: &[u8], code: &PairingCode) -> Result<Vec<u8>, AuthError> {
+/// Computes the keyed HMAC-SHA256 of a normalized pairing code.
+///
+/// The agent stores only this digest, never the code itself. The function is
+/// public so fuzz targets and external verifiers can exercise the exact
+/// primitive used at runtime.
+pub fn compute_hmac(key: &[u8], code: &PairingCode) -> Result<Vec<u8>, AuthError> {
     let mut mac = HmacSha256::new_from_slice(key).map_err(|error| AuthError::Internal {
         reason: format!("invalid pairing key: {error}"),
     })?;
@@ -103,12 +107,8 @@ pub(crate) fn compute_hmac(key: &[u8], code: &PairingCode) -> Result<Vec<u8>, Au
     Ok(mac.finalize().into_bytes().to_vec())
 }
 
-/// Verifies a pairing code in constant time.
-pub(crate) fn verify_hmac(
-    key: &[u8],
-    code: &PairingCode,
-    expected: &[u8],
-) -> Result<bool, AuthError> {
+/// Verifies a pairing code against an HMAC in constant time.
+pub fn verify_hmac(key: &[u8], code: &PairingCode, expected: &[u8]) -> Result<bool, AuthError> {
     let mut mac = HmacSha256::new_from_slice(key).map_err(|error| AuthError::Internal {
         reason: format!("invalid pairing key: {error}"),
     })?;

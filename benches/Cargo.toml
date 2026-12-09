@@ -1,0 +1,30 @@
+[package]
+name = "hostmetrics-benches"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Reproducible benchmarks for Hostmetrics parsers and sampler merge"
+
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false, features = [
+    "cargo_bench_support",
+] }
+hostmetrics-collectors = { workspace = true }
+hostmetrics-core = { workspace = true }
+hostmetrics-model = { workspace = true }
+hostmetrics-plugin-api = { workspace = true }
+hostmetrics-test-support = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "parsers"
+harness = false
+
+[[bench]]
+name = "sampler"
+harness = false

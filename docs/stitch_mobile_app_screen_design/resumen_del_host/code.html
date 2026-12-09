@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostmetrics — Resumen del Host</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6345FF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4E33D8',
+        'secondary': '#8C5FFF',
+        'tertiary': '#3B82F6',
+        'info': '#3B82F6',
+        'info-strong': '#2F6FE0',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'neutral': '#0B0C10',
+        'surface': '#12131A',
+        'surface-elevated': '#181922',
+        'border': '#232530',
+        'on-surface': '#FFFFFF',
+        'text-subtle': '#9CA3AF',
+        'text-alt': '#A1A1AA',
+        'text-muted': '#6B7280',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '32px',
+        'gutter': '24px',
+        'card': '20px',
+        'gap': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'lead': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['36px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'lead': ['18px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label': ['12px', { lineHeight: '1.0', letterSpacing: '0em', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-neutral max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-md py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <div class="w-9 h-9 rounded-sm bg-primary/20 border border-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">dns</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-xs">
+            <h1 data-design-text-token="lead" class="font-lead text-lead text-on-surface truncate">ubuntu-homelab</h1>
+            <span role="status" aria-label="Stream SSE activo" class="inline-block w-2 h-2 rounded-full bg-success shrink-0"></span>
+          </div>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate tabular-nums">Ubuntu 26.04 · Kernel 7.0.0 · 21:28:19</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-xs shrink-0">
+        <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" role="status" class="inline-flex items-center px-sm py-xs bg-info-strong text-on-primary rounded-full uppercase">
+          <span data-design-text-token="label" class="font-label text-label font-semibold">READ-ONLY</span>
+        </span>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Actualizar snapshot" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-surface-elevated hover:bg-surface border border-border text-on-surface rounded-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-[20px]">refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-md pb-24 flex flex-col gap-md">
+
+      <!-- Snapshot Status Strip -->
+      <section aria-label="Estado de telemetría" class="flex items-center justify-between px-md py-sm bg-surface border border-border rounded-md">
+        <div class="flex items-center gap-sm">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs bg-success text-neutral rounded-full uppercase">
+            <span data-design-text-token="label" class="font-label text-label font-semibold">SSE LIVE</span>
+          </span>
+          <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">Snapshot #42 · hace 1 s</span>
+        </div>
+        <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">529 proc · 9 apps</span>
+      </section>
+
+      <!-- Primary 2x2 KPI Bento Grid -->
+      <section aria-label="Métricas principales" class="grid grid-cols-2 gap-md items-stretch">
+
+        <!-- CPU Card -->
+        <a href="../detalle-recursos/DetalleRecursos.html#cpu" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface hover:bg-surface-elevated border border-border rounded-md p-md flex flex-col justify-between gap-sm h-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <header class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">memory</span>
+              <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">Procesador</h2>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-text-subtle" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span data-design-text-token="lead" class="font-lead text-lead text-on-surface font-bold tabular-nums">17%</span>
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">65 °C</span>
+          </div>
+          <svg viewBox="0 0 120 32" class="w-full h-8 overflow-visible" aria-hidden="true">
+            <defs>
+              <linearGradient id="cpuGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6345FF" stop-opacity="0.35"></stop>
+                <stop offset="100%" stop-color="#6345FF" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M0 26 L15 24 L30 22 L45 25 L60 18 L75 21 L90 14 L105 19 L120 16 L120 32 L0 32 Z" fill="url(#cpuGrad)"></path>
+            <path d="M0 26 L15 24 L30 22 L45 25 L60 18 L75 21 L90 14 L105 19 L120 16" fill="none" stroke="#6345FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate">Ryzen 5 4600U · 12 hilos</p>
+        </a>
+
+        <!-- Memory Card -->
+        <a href="../detalle-recursos/DetalleRecursos.html#memoria" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface hover:bg-surface-elevated border border-border rounded-md p-md flex flex-col justify-between gap-sm h-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <header class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">sd_card</span>
+              <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">Memoria</h2>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-text-subtle" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span data-design-text-token="lead" class="font-lead text-lead text-on-surface font-bold tabular-nums">46%</span>
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">Swap 14%</span>
+          </div>
+          <svg viewBox="0 0 120 32" class="w-full h-8 overflow-visible" aria-hidden="true">
+            <defs>
+              <linearGradient id="memGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8C5FFF" stop-opacity="0.35"></stop>
+                <stop offset="100%" stop-color="#8C5FFF" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M0 18 L20 17 L40 16 L60 17 L80 15 L100 16 L120 15 L120 32 L0 32 Z" fill="url(#memGrad)"></path>
+            <path d="M0 18 L20 17 L40 16 L60 17 L80 15 L100 16 L120 15" fill="none" stroke="#8C5FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate tabular-nums">11.05 GB / 23.83 GB</p>
+        </a>
+
+        <!-- GPU Card -->
+        <a href="../detalle-recursos/DetalleRecursos.html#gpu" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface hover:bg-surface-elevated border border-border rounded-md p-md flex flex-col justify-between gap-sm h-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <header class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px] text-info" aria-hidden="true">videogame_asset</span>
+              <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">GPU</h2>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-text-subtle" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span data-design-text-token="lead" class="font-lead text-lead text-on-surface font-bold tabular-nums">26%</span>
+            <span data-design-text-token="label" class="font-label text-label text-warning tabular-nums">VRAM 90%</span>
+          </div>
+          <svg viewBox="0 0 120 32" class="w-full h-8 overflow-visible" aria-hidden="true">
+            <defs>
+              <linearGradient id="gpuGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.35"></stop>
+                <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M0 24 L20 26 L40 20 L60 15 L80 22 L100 18 L120 14 L120 32 L0 32 Z" fill="url(#gpuGrad)"></path>
+            <path d="M0 24 L20 26 L40 20 L60 15 L80 22 L100 18 L120 14" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate tabular-nums">Renoir · 400 MHz · 4.0 W</p>
+        </a>
+
+        <!-- Battery Card -->
+        <a href="../detalle-recursos/DetalleRecursos.html#bateria" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface hover:bg-surface-elevated border border-border rounded-md p-md flex flex-col justify-between gap-sm h-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <header class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">battery_full</span>
+              <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">Batería</h2>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-text-subtle" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span data-design-text-token="lead" class="font-lead text-lead text-on-surface font-bold tabular-nums">100%</span>
+            <span data-design-text-token="label" class="font-label text-label text-success tabular-nums">Salud 84%</span>
+          </div>
+          <div class="w-full h-2 bg-surface-elevated rounded-full overflow-hidden my-xs" aria-hidden="true">
+            <div class="h-full bg-success rounded-full w-full"></div>
+          </div>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate tabular-nums">BAT0 · 0.0 W · 1207 ciclos</p>
+        </a>
+
+      </section>
+
+      <!-- Storage Summary Card -->
+      <section aria-label="Unidades de almacenamiento">
+        <a href="../detalle-recursos/DetalleRecursos.html#discos" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface hover:bg-surface-elevated border border-border rounded-md p-card flex flex-col gap-md transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <header class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">storage</span>
+              <div>
+                <h2 data-design-text-token="lead" class="font-lead text-lead text-on-surface">Discos NVMe</h2>
+                <p data-design-text-token="label" class="font-label text-label text-text-subtle">2 unidades activas · E/S en tiempo real</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-text-subtle" aria-hidden="true">chevron_right</span>
+          </header>
+
+          <div class="flex flex-col gap-sm divide-y divide-border">
+            <div class="flex items-center justify-between pt-xs">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium">nvme0n1 · KIOXIA 256 GB</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle">Actividad 0%</span>
+              </div>
+              <div class="text-right">
+                <span data-design-text-token="label" class="font-label text-label text-on-surface tabular-nums block">L: 0 B/s</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums block">E: 0 B/s</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-sm">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium">nvme1n1 · TOSHIBA 256 GB</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle">Actividad 1%</span>
+              </div>
+              <div class="text-right">
+                <span data-design-text-token="label" class="font-label text-label text-on-surface tabular-nums block">L: 63.46 kB/s</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums block">E: 115.03 kB/s</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </section>
+
+      <!-- Network Summary Card -->
+      <section aria-label="Interfaces de red">
+        <a href="../detalle-recursos/DetalleRecursos.html#red" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface hover:bg-surface-elevated border border-border rounded-md p-card flex flex-col gap-md transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <header class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">lan</span>
+              <div>
+                <h2 data-design-text-token="lead" class="font-lead text-lead text-on-surface">Red</h2>
+                <p data-design-text-token="label" class="font-label text-label text-text-subtle">Ethernet, Wi-Fi y túneles VPN</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-text-subtle" aria-hidden="true">chevron_right</span>
+          </header>
+
+          <div class="flex flex-col gap-sm divide-y divide-border">
+            <div class="flex items-center justify-between pt-xs">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium">enp2s0 · Ethernet</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">100.00 Mb/s · 192.168.1.42</span>
+              </div>
+              <div class="text-right">
+                <span data-design-text-token="label" class="font-label text-label text-on-surface tabular-nums block">R: 12.07 kB/s</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums block">E: 14.28 kB/s</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-sm">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium">wlp3s0 · Wi-Fi 2.4 GHz</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">135.00 Mb/s · tailscale0 activo</span>
+              </div>
+              <div class="text-right">
+                <span data-design-text-token="label" class="font-label text-label text-on-surface tabular-nums block">R: 0 B/s</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums block">E: 238 B/s</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shared Shell) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border max-w-md mx-auto">
+      <ul class="grid grid-cols-4">
+        <li>
+          <a href="../resumen-host/ResumenHost.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs bg-primary/20 text-on-surface border-t-2 border-primary">
+            <span class="material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label" class="font-label text-label font-medium">Resumen</span>
+          </a>
+        </li>
+        <li>
+          <a href="../detalle-recursos/DetalleRecursos.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label" class="font-label text-label">Recursos</span>
+          </a>
+        </li>
+        <li>
+          <a href="../apps-procesos/AppsProcesos.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">apps</span>
+            <span data-design-text-token="label" class="font-label text-label">Apps</span>
+          </a>
+        </li>
+        <li>
+          <a href="../host-conexion/HostConexion.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dns</span>
+            <span data-design-text-token="label" class="font-label text-label">Host</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostmetrics — Host y Conexión</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6345FF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4E33D8',
+        'secondary': '#8C5FFF',
+        'tertiary': '#3B82F6',
+        'info': '#3B82F6',
+        'info-strong': '#2F6FE0',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'neutral': '#0B0C10',
+        'surface': '#12131A',
+        'surface-elevated': '#181922',
+        'border': '#232530',
+        'on-surface': '#FFFFFF',
+        'text-subtle': '#9CA3AF',
+        'text-alt': '#A1A1AA',
+        'text-muted': '#6B7280',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '32px',
+        'gutter': '24px',
+        'card': '20px',
+        'gap': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'lead': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['36px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'lead': ['18px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label': ['12px', { lineHeight: '1.0', letterSpacing: '0em', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-neutral max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-md py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <div class="w-9 h-9 rounded-sm bg-primary/20 border border-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">dns</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-xs">
+            <h1 data-design-text-token="lead" class="font-lead text-lead text-on-surface truncate">Host y Conexión</h1>
+            <span role="status" aria-label="Conectado con TLS pinning" class="inline-block w-2 h-2 rounded-full bg-success shrink-0"></span>
+          </div>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate">API v1 · Schema v1 · v0.1.0</p>
+        </div>
+      </div>
+
+      <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" role="status" class="inline-flex items-center px-sm py-xs bg-info-strong text-on-primary rounded-full uppercase shrink-0">
+        <span data-design-text-token="label" class="font-label text-label font-semibold">READ-ONLY</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-md pb-24 flex flex-col gap-md">
+
+      <!-- Host & TLS Pinning Card -->
+      <section aria-label="Conexión y pinning TLS" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-md p-card flex flex-col gap-md">
+        <header class="flex items-start justify-between gap-sm">
+          <div>
+            <h2 data-design-text-token="lead" class="font-lead text-lead text-on-surface">ubuntu-homelab</h2>
+            <p data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">https://192.168.1.42:7878</p>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs bg-success text-neutral rounded-full uppercase shrink-0">
+            <span data-design-text-token="label" class="font-label text-label font-semibold">PINNED TLS</span>
+          </span>
+        </header>
+
+        <div class="bg-surface-elevated border border-border rounded-sm p-sm flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">verified_user</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Fingerprint ECDSA P-256 (SHA-256)</span>
+            <span data-design-text-token="label" class="font-label text-label text-on-surface tabular-nums truncate">9F:4A:81:C0:7E:12:...:D8:C2</span>
+          </div>
+        </div>
+
+        <footer class="pt-sm border-t border-border flex items-center justify-between gap-sm">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-md py-sm bg-surface-elevated hover:bg-surface border border-border text-on-surface rounded-sm w-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label" class="font-label text-label font-medium">Emparejar nuevo host (QR)</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- Token & Keystore Security Card -->
+      <section aria-label="Seguridad del dispositivo y token" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-md p-card flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">key</span>
+            <div>
+              <h2 data-design-text-token="lead" class="font-lead text-lead text-on-surface">Token Bearer</h2>
+              <p data-design-text-token="label" class="font-label text-label text-text-subtle">Dispositivo: Pixel 9 · Android Keystore</p>
+            </div>
+          </div>
+        </header>
+
+        <ul class="flex flex-col gap-xs">
+          <li class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Scope asignado</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface">read</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Último uso</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface tabular-nums">hace 1 s</span>
+          </li>
+        </ul>
+
+        <footer class="pt-sm border-t border-border">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-sm w-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+            <span data-design-text-token="label" class="font-label text-label font-medium">Rotar token de acceso</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- Collectors Health (/api/v1/info) -->
+      <section aria-label="Estado de colectores" class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">Colectores del agente</h2>
+          <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">10 capacidades</span>
+        </div>
+        <ul data-component-id="list-single" data-component-type="list" data-component-variant="single-line" class="bg-surface border border-border rounded-md divide-y divide-border">
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <div>
+              <span data-design-text-token="body" class="font-body text-body text-on-surface block">cpu · memory · network</span>
+              <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">Cadencia: 1 s</span>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs bg-success text-neutral rounded-full uppercase">
+              <span data-design-text-token="label" class="font-label text-label font-semibold">OK</span>
+            </span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <div>
+              <span data-design-text-token="body" class="font-body text-body text-on-surface block">gpu · process · app</span>
+              <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">Cadencia: 2 s</span>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs bg-success text-neutral rounded-full uppercase">
+              <span data-design-text-token="label" class="font-label text-label font-semibold">OK</span>
+            </span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <div>
+              <span data-design-text-token="body" class="font-body text-body text-on-surface block">disk · component</span>
+              <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">Cadencia: 5 s</span>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs bg-success text-neutral rounded-full uppercase">
+              <span data-design-text-token="label" class="font-label text-label font-semibold">OK</span>
+            </span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm gap-md">
+            <div>
+              <span data-design-text-token="body" class="font-body text-body text-on-surface block">battery</span>
+              <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">Cadencia: 10 s</span>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs bg-success text-neutral rounded-full uppercase">
+              <span data-design-text-token="label" class="font-label text-label font-semibold">OK</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Privacy Policy Summary ([privacy]) -->
+      <section aria-label="Política de privacidad" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="body" class="font-body text-body text-on-surface font-medium">Política de privacidad del host</h2>
+        <ul class="bg-surface border border-border rounded-md divide-y divide-border">
+          <li class="flex items-center justify-between px-card py-sm">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">cmdline y usuarios de procesos</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface">Ocultos</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Direcciones MAC</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface">Ocultas</span>
+          </li>
+          <li class="flex items-center justify-between px-card py-sm">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Direcciones IP locales</span>
+            <span data-design-text-token="body" class="font-body text-body text-on-surface">Visibles</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shared Shell) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border max-w-md mx-auto">
+      <ul class="grid grid-cols-4">
+        <li>
+          <a href="../resumen-host/ResumenHost.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label" class="font-label text-label">Resumen</span>
+          </a>
+        </li>
+        <li>
+          <a href="../detalle-recursos/DetalleRecursos.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label" class="font-label text-label">Recursos</span>
+          </a>
+        </li>
+        <li>
+          <a href="../apps-procesos/AppsProcesos.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">apps</span>
+            <span data-design-text-token="label" class="font-label text-label">Apps</span>
+          </a>
+        </li>
+        <li>
+          <a href="../host-conexion/HostConexion.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs bg-primary/20 text-on-surface border-t-2 border-primary">
+            <span class="material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dns</span>
+            <span data-design-text-token="label" class="font-label text-label font-medium">Host</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+</body></html>

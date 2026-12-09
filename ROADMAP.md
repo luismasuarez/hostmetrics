@@ -1,6 +1,6 @@
 # Deep Plan — Hostmetrics (Phase A)
 
-> **Estado:** Phase A cerrada. Phase B: **M0 completado** (2026-12-08), **M1 completado** (2026-12-09) y **M2 completado** (2026-12-09). Siguiente: **M3**.
+> **Estado:** Phase A cerrada. Phase B: **M0 completado** (2026-12-08), **M1 completado** (2026-12-09), **M2 completado** (2026-12-09), **M3 completado** (2026-12-09) y **M4 completado** (2026-12-09). Siguiente: **release v0.1.0**.
 > **Fecha:** 2026-12-09
 > **Carpeta:** `/home/luisma/dev/active/hostmetrics`
 > **Nota:** el plan nació como “Hostscope”; el nombre definitivo es **Hostmetrics**.
@@ -65,7 +65,7 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 | **B10 Config/CLI** | TOML con `deny_unknown_fields`, overrides, `init/run/pair/devices/tls/config` | Validación al arrancar; admin solo local |
 | **B11 Daemon** | Wiring, tracing JSON, señales, shutdown ordenado | `SIGTERM`/`SIGINT`; deadline 10 s; parar sampler; flush audit |
 | **B12 Packaging** | systemd, sysusers, tmpfiles, `.deb`, builds musl | `StateDirectory`, hardening, `systemd-analyze security` |
-| **B13 Android** | Contrato de cliente: QR, pinning, token, pantallas, SSE/polling | Implementación fuera de Phase B |
+| **B13 Android** | Contrato de cliente: QR, pinning, token, pantallas, SSE/polling | Implementado en M4; sin multi-host ni control |
 
 **Cadencias por defecto:** CPU/memoria/red 1 s; GPU/procesos 2 s; discos/componentes 5 s; batería 10 s. Configurables.
 
@@ -134,8 +134,8 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 | **M0** ✅ | Workspace, lints, CI, `model`, `plugin-api`, `test-support`, `xtask`, ADRs 0001 | `fmt`, `clippy -D warnings`, `test`, `deny`, `audit` (verde 2026-12-08) |
 | **M1** ✅ | Sampler + colectores CPU/mem/procesos + auth/pairing + redb + TLS + API `/health`/`/info`/`/snapshot`/`/processes` + CLI + systemd | Flujo real: `init → run → pair → curl` con token; tests de auth/TLS (verde 2026-12-09) |
 | **M2** ✅ | Red/discos/GPU/componentes/batería/apps + SSE + OpenAPI + política de redacción + audit + docs | Paridad de datos Linux; OpenAPI lint; SSE; tests de contrato (verde 2026-12-09) |
-| **M3** | Packaging `.deb`, builds musl x86_64/aarch64, hardening, benches, fuzz, docs de operaciones | `systemd-analyze security`, cross-build, `testssl.sh`, benchmarks |
-| **M4** | App Android Kotlin/Compose | Plan aparte; usa el contrato v1 |
+| **M3** ✅ | Packaging `.deb`, builds musl x86_64/aarch64, hardening, benches, fuzz, docs de operaciones | `systemd-analyze security` 1.9, `testssl.sh`, benchmarks, `.deb` reproducible; cross-build y fuzz en CI (verde local 2026-12-09) |
+| **M4** ✅ | App Android Kotlin/Compose | Vertical slice contra el contrato v1; pairing/pinning/Keystore, SSE con polling de respaldo, 19 tests y build en CI (verde 2026-12-09) |
 
 **M0 completado (2026-12-08):**
 
@@ -183,7 +183,77 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
   `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`,
   `cargo xtask openapi --check` y `npx @redocly/cli lint openapi/openapi.json`.
 
-**Siguiente paso: M3.** Packaging `.deb`, builds musl x86_64/aarch64, hardening, benches, fuzz y docs de operaciones ampliadas.
+**M3 completado (2026-12-09):**
+
+- `packaging/debian/`: `.deb` reproducible con `dpkg-deb`, binario musl,
+  unidad systemd, `sysusers.d`, `tmpfiles.d`, conffile, scripts de
+  mantenimiento y documentación. El `postinst` inicializa estado sin reescribir
+  el conffile y no habilita el servicio.
+- `packaging/systemd/hostmetrics.service`: hardening con
+  `ProtectKernel*`, `ProtectClock`, `ProtectControlGroups`,
+  `SystemCallFilter=@system-service`, sin capacidades. Exposición **1.9 (OK)**
+  en `systemd-analyze security --offline=yes`; sin `PrivateDevices`,
+  `ProtectProc` ni `ProcSubset` para no cegar GPU, procesos ni `/proc/stat`.
+- Builds musl `x86_64-unknown-linux-musl` y
+  `aarch64-unknown-linux-musl` con `cargo-zigbuild`; verificación de ELF
+  estático y smoke TLS en x86_64 con `scripts/smoke-tls.sh`.
+- `hostmetrics-benches` con Criterion: parsers, colección con colector falso,
+  merge por capacidades y serialización JSON del snapshot.
+- `fuzz/` con seis targets (`meminfo`, `diskstats`, `battery`, `pairing`,
+  `config`, `api_json`), corpus inicial y compilación en CI con nightly.
+- `scripts/tls-audit.sh` y `docs/validation/m3.md` con `testssl.sh`,
+  resultados de TLS 1.2/1.3, hardening y benchmarks.
+- `hostmetrics-daemon` pasa a lib+bin; `hostmetrics-collectors::parsers` y
+  `hostmetrics-core::merge` son API pública documentada para benches y fuzz.
+- 129 tests (126 previos + 3 de invariantes de packaging).
+- ADR-0007 (paquete `.deb`), ADR-0008 (musl), ADR-0009 (hardening) y
+  ADR-0010 (verificación M3).
+- Gates locales verdes: `cargo fmt --all --check`,
+  `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
+  `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`,
+  `cargo xtask openapi --check`,
+  `npx @redocly/cli lint openapi/openapi.json`,
+  `cargo bench --workspace --no-run`, `systemd-analyze security`, `testssl.sh`
+  y `.deb` reproducible con instalación limpia.
+- Cross-build musl y `cargo +nightly fuzz build` quedan como gates de CI por
+  el tiempo de descarga de Zig, Rustup y nightly en la sesión local.
+
+**Siguiente paso: M4.** App Android Kotlin/Compose.
+
+**M4 completado (2026-12-09):**
+
+- `android/`: app Kotlin + Jetpack Compose con `MainActivity` única,
+  `HostmetricsViewModel` y navegación por estado; `MetricsSource` separa la UI
+  del transporte y permite tests en JVM.
+- Pairing manual y por QR contra `POST /api/v1/pair`, con `Probar TLS` que
+  captura y fija el SHA-256 del certificado antes de vincular.
+- `X509TrustManager` propio para pinning; el token se cifra con AES-GCM y una
+  clave no exportable de Android Keystore; `allowBackup=false` y sin tráfico en
+  claro.
+- Pantallas de resumen, recursos (CPU/núcleos, memoria/swap, GPU, discos, red,
+  batería, sensores), apps/procesos con búsqueda y orden, detalle de proceso,
+  detalle de red, host/conexión y pairing.
+- SSE `/api/v1/events` con `SseParser` propio y fallback automático a polling
+  cada 2 s; reintento de SSE cada 10 s y cancelación del polling al recuperar
+  el stream.
+- Rotación de token desde la app: el token nuevo sustituye al anterior en
+  Keystore y el cliente pineado se reconstruye sin I/O de red en el hilo
+  principal (`dispatcher.executorService.shutdown()`, sin `evictAll()`), lo que
+  corrige el `NetworkOnMainThreadException` detectado en dispositivo.
+- 22 iconos outline de Tabler 3.56.0 vendorizados como `ImageVector` con los
+  SVG fuente en `android/tools/tabler-icons/`; `material-icons-extended`
+  eliminado. Licencia MIT en `THIRD_PARTY_NOTICES.md`.
+- 19 tests unitarios (DTOs, SSE, fingerprint, QR, formato y ViewModel);
+  `assembleDebug` compila y CI ejecuta tests + APK con JDK 17 y SDK 36.
+- Validación en dispositivo real (Samsung A54): pairing manual con fingerprint,
+  SSE con datos reales, navegación por todas las secciones, búsqueda de
+  procesos y rotación de token sin crash ni `StrictMode` violado.
+- ADR-0011 (arquitectura del cliente) y ADR-0012 (iconos vendorizados);
+  `docs/android.md` con arquitectura, pairing, SSE, diseño, build y límites.
+
+**Siguiente paso: release v0.1.0.** Cerrar Phase B con el binario musl, el
+`.deb` y el APK; antes de publicar, decidir firma de release, activar R8 y
+evaluar tests instrumentados y foreground service.
 
 ## 9. Estructura objetivo (resumen)
 
@@ -191,8 +261,9 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 hostmetrics/
 ├─ Cargo.toml, rust-toolchain.toml, rustfmt.toml, clippy.toml, deny.toml
 ├─ .github/workflows/ci.yml
-├─ docs/{architecture,api,security,plugins,operations}.md
-├─ docs/decisions/ADR-0001..0006*.md
+├─ docs/{architecture,api,security,plugins,operations,android}.md
+├─ docs/decisions/ADR-0001..0012*.md
+├─ docs/validation/m3.md
 ├─ openapi/openapi.json
 ├─ crates/
 │  ├─ hostmetrics-model/
@@ -206,9 +277,14 @@ hostmetrics/
 │  └─ hostmetrics-test-support/
 ├─ examples/plugin-demo/
 ├─ xtask/
-├─ packaging/{systemd,sysusers.d,tmpfiles.d,debian}/
+├─ packaging/{systemd,sysusers.d,tmpfiles.d,config,debian}/
+├─ scripts/{smoke-tls,tls-audit}.sh
 ├─ benches/
-└─ fuzz/
+├─ fuzz/
+└─ android/
+   ├─ app/                       Kotlin + Compose
+   ├─ gradle/                    version catalog y wrapper
+   └─ tools/tabler-icons/svg/    fuentes de los iconos
 ```
 
 Detalle de módulos: `core` (sampler, schedule, merge); `collectors` (host, cpu, memory, meminfo_linux, process, network, disks, diskstats_linux, gpu, components, battery, battery_linux, privacy, util); `auth` (device, pairing, token, scope, store, service, rate_limit, error); `storage` (redb_store, audit, error); `server` (router, state, auth, error, request, handlers, openapi, tls); `daemon` (main, cli, config, paths, app, bootstrap, admin, telemetry).
@@ -222,9 +298,10 @@ Detalle de módulos: `core` (sampler, schedule, merge); `collectors` (host, cpu,
 | Procesos de otros usuarios restringidos (`CAP_SYS_PTRACE`/`CAP_PERFMON`) | No elevar privilegios; documentar y exponer `permission_denied` |
 | Certificado + cambio de IP rompe pinning | Incluir IPs al generar; regeneración explícita; re-pair |
 | Android Doze detiene SSE/polling | v1 solo foreground; foreground service/WorkManager después |
-| `ring` + musl/ARM | `cargo-zigbuild`/`cross` en CI; fallback documentado |
-| Hardening systemd vs GPU (`MemoryDenyWriteExecute`) | Drop-in por feature; validar con `systemd-analyze security` |
+| `ring` + musl/ARM | `cargo-zigbuild`/`cross` en CI; fallback documentado; smoke TLS en x86_64 |
+| Hardening systemd vs GPU (`MemoryDenyWriteExecute`) | No se activa por defecto; drop-in explícito; CPU/procesos no se ocultan |
 | Deriva de OpenAPI | `xtask openapi --check` + lint en CI |
+| Deriva de packaging | Job de `.deb` reproducible y test de invariantes de la unidad |
 | Sobrediseño | Sin bus de eventos, sin WASM, sin motor de reglas; lista “out” cerrada |
 
 ## 11. Referencias y contexto
@@ -268,11 +345,13 @@ Detalle de módulos: `core` (sampler, schedule, merge); `collectors` (host, cpu,
 ## 12. Handoff para la próxima sesión
 
 1. Leer este `ROADMAP.md` y respetar las decisiones congeladas.
-2. M0, M1 y M2 están completados; continúa con **M3**.
-3. M3: packaging `.deb`, builds musl x86_64/aarch64, hardening systemd,
-   benches, fuzz y documentación de operaciones ampliada.
-4. Conserva el vertical slice: no rompas `/health`, `/ready`, `/info`,
-   `/snapshot`, `/processes`, `/events`, pairing, rotación ni el apagado
+2. M0, M1, M2, M3 y M4 están completados; Phase B queda cerrada y el siguiente
+   hito es la **release v0.1.0**.
+3. Antes de publicar: decidir firma de release del APK, activar R8/minify,
+   evaluar tests instrumentados y foreground service, y verificar el `.deb` y
+   el binario musl en un host limpio.
+4. Conserva el contrato `/api/v1` y el vertical slice: `/health`, `/ready`,
+   `/info`, `/snapshot`, `/processes`, `/events`, pairing, rotación y apagado
    ordenado.
 5. No copiar código de Resources. Solo UX y nombres de métricas.
 6. No hacer commit ni push sin pedido explícito.
@@ -281,6 +360,6 @@ Detalle de módulos: `core` (sampler, schedule, merge); `collectors` (host, cpu,
 
 ```text
 Continúa Hostmetrics en /home/luisma/dev/active/hostmetrics.
-Lee ROADMAP.md. M0, M1 y M2 están completados; ejecuta M3.
+Lee ROADMAP.md. M0–M4 están completados; prepara la release v0.1.0.
 Respeta las decisiones congeladas y no copies código de Resources.
 ```

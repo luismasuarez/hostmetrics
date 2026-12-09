@@ -7,7 +7,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-mod merge;
+pub mod merge;
 pub mod sampler;
 pub mod schedule;
 

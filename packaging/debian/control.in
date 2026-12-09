@@ -1,0 +1,15 @@
+Package: hostmetrics
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: @ARCH@
+Maintainer: Hostmetrics maintainers <maintainers@hostmetrics.invalid>
+Recommends: systemd
+Description: read-only host metrics agent for Android clients
+ Hostmetrics samples CPU, memory, GPUs, network, disks, batteries,
+ components, processes and applications on a Linux host and exposes them
+ over HTTPS with pairing and bearer tokens.
+ .
+ The agent is read-only and meant for a trusted LAN or VPN. It ships a
+ hardened systemd unit and runs as the dedicated hostmetrics user.
+Homepage: https://github.com/hostmetrics/hostmetrics

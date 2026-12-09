@@ -1,0 +1,56 @@
+# Hostmetrics system installation.
+# Installed as /etc/hostmetrics/config.toml by the .deb package.
+# Keep this file readable by the hostmetrics service account only.
+
+[server]
+bind = "127.0.0.1"
+port = 7878
+# Set to true only for a trusted LAN or VPN, and change bind accordingly.
+lan = false
+
+[storage]
+data_dir = "/var/lib/hostmetrics"
+
+[collectors.host]
+enabled = true
+
+[collectors.cpu]
+enabled = true
+interval_secs = 1
+
+[collectors.memory]
+enabled = true
+interval_secs = 1
+
+[collectors.processes]
+enabled = true
+interval_secs = 2
+
+[collectors.apps]
+enabled = true
+
+[collectors.network]
+enabled = true
+interval_secs = 1
+
+[collectors.disks]
+enabled = true
+interval_secs = 5
+
+[collectors.gpus]
+enabled = true
+interval_secs = 2
+
+[collectors.components]
+enabled = true
+interval_secs = 5
+
+[collectors.batteries]
+enabled = true
+interval_secs = 10
+
+[privacy]
+redact_cmdline = true
+redact_users = true
+redact_ips = false
+redact_macs = true

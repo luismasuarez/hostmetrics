@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostmetrics — Apps y Procesos</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6345FF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4E33D8',
+        'secondary': '#8C5FFF',
+        'tertiary': '#3B82F6',
+        'info': '#3B82F6',
+        'info-strong': '#2F6FE0',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'neutral': '#0B0C10',
+        'surface': '#12131A',
+        'surface-elevated': '#181922',
+        'border': '#232530',
+        'on-surface': '#FFFFFF',
+        'text-subtle': '#9CA3AF',
+        'text-alt': '#A1A1AA',
+        'text-muted': '#6B7280',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '32px',
+        'gutter': '24px',
+        'card': '20px',
+        'gap': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'lead': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['36px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'lead': ['18px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label': ['12px', { lineHeight: '1.0', letterSpacing: '0em', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-neutral max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-md py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <div class="w-9 h-9 rounded-sm bg-primary/20 border border-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">apps</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-xs">
+            <h1 data-design-text-token="lead" class="font-lead text-lead text-on-surface truncate">Apps y Procesos</h1>
+            <span role="status" aria-label="Stream SSE activo" class="inline-block w-2 h-2 rounded-full bg-success shrink-0"></span>
+          </div>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate tabular-nums">9 apps agrupadas · 529 procesos</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-xs shrink-0">
+        <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" role="status" class="inline-flex items-center px-sm py-xs bg-info-strong text-on-primary rounded-full uppercase">
+          <span data-design-text-token="label" class="font-label text-label font-semibold">READ-ONLY</span>
+        </span>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Actualizar lista" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-surface-elevated hover:bg-surface border border-border text-on-surface rounded-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-[20px]">refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-md pb-24 flex flex-col gap-md">
+
+      <!-- Segmented Tabs: Aplicaciones / Procesos -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full flex flex-col gap-md">
+        <div role="tablist" aria-label="Vista de ejecución" class="grid grid-cols-2 gap-xs p-xs bg-surface-elevated border border-border rounded-md">
+          <button role="tab" id="tab-apps" aria-selected="true" aria-controls="panel-apps" tabindex="0" onclick="switchWorkloadTab(&#39;apps&#39;)" class="min-h-[44px] px-md py-sm bg-primary text-on-primary rounded-sm transition-colors duration-150">
+            <span data-design-text-token="label" class="font-label text-label font-medium">Aplicaciones (9)</span>
+          </button>
+          <button role="tab" id="tab-procesos" aria-selected="false" aria-controls="panel-procesos" tabindex="-1" onclick="switchWorkloadTab(&#39;procesos&#39;)" class="min-h-[44px] px-md py-sm text-text-subtle hover:text-on-surface rounded-sm transition-colors duration-150">
+            <span data-design-text-token="label" class="font-label text-label font-medium">Procesos (529)</span>
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-[18px] text-text-subtle absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Filtrar aplicaciones o procesos" placeholder="Buscar por nombre, ejecutable o PID..." class="w-full h-[44px] bg-surface-elevated border border-border rounded-full pl-11 pr-md text-body font-body text-on-surface placeholder:text-text-subtle focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+        </div>
+
+        <!-- Sort Chips -->
+        <div class="flex items-center gap-xs overflow-x-auto pb-xs" role="group" aria-label="Ordenar por">
+          <span data-design-text-token="label" class="font-label text-label text-text-subtle shrink-0 mr-xs">Orden:</span>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm py-xs bg-primary/20 border border-primary text-on-surface rounded-full shrink-0">
+            <span data-design-text-token="label" class="font-label text-label font-medium">CPU ↓</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm py-xs bg-surface-elevated border border-border text-text-subtle hover:text-on-surface rounded-full shrink-0">
+            <span data-design-text-token="label" class="font-label text-label">Memoria</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm py-xs bg-surface-elevated border border-border text-text-subtle hover:text-on-surface rounded-full shrink-0">
+            <span data-design-text-token="label" class="font-label text-label">PID</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm py-xs bg-surface-elevated border border-border text-text-subtle hover:text-on-surface rounded-full shrink-0">
+            <span data-design-text-token="label" class="font-label text-label">Nombre</span>
+          </button>
+        </div>
+
+        <!-- PANEL: Aplicaciones (/api/v1/apps) -->
+        <div role="tabpanel" id="panel-apps" aria-labelledby="tab-apps" tabindex="0">
+          <ul data-component-id="list-leading-icon" data-component-type="list" data-component-variant="with-leading-icon" class="bg-surface border border-border rounded-md divide-y divide-border">
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-9 h-9 rounded-sm bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">settings_applications</span>
+                </span>
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">Procesos del sistema</span>
+                  <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">312 procesos · GPU 5.2%</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">6.1% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">12.03 GB</span>
+              </div>
+            </li>
+
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-9 h-9 rounded-sm bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">monitoring</span>
+                </span>
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">Resources</span>
+                  <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">2 procesos · GPU 0.1%</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">1.0% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">177.78 MB</span>
+              </div>
+            </li>
+
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-9 h-9 rounded-sm bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-info" aria-hidden="true">terminal</span>
+                </span>
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">OpenCode</span>
+                  <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">18 procesos · opencode</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">0.6% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">3.86 GB</span>
+              </div>
+            </li>
+
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-9 h-9 rounded-sm bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">code</span>
+                </span>
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">Visual Studio Code</span>
+                  <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">14 procesos · code</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">0.0% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">487.66 MB</span>
+              </div>
+            </li>
+
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-9 h-9 rounded-sm bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">shield</span>
+                </span>
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">Proton VPN</span>
+                  <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">4 procesos · protonvpn-app</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">0.0% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">229.81 MB</span>
+              </div>
+            </li>
+
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-9 h-9 rounded-sm bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">folder</span>
+                </span>
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">Files</span>
+                  <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">3 procesos · nautilus</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">0.0% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">169.24 MB</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- PANEL: Procesos (/api/v1/processes) -->
+        <div role="tabpanel" id="panel-procesos" aria-labelledby="tab-procesos" tabindex="0" class="hidden">
+          <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="bg-surface border border-border rounded-md divide-y divide-border">
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">hostmetrics-daemon</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">PID 1842 · Running · /usr/bin/hostmetrics</span>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">2.4% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">48.10 MB</span>
+              </div>
+            </li>
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">gnome-shell</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">PID 2104 · Sleeping · /usr/bin/gnome-shell</span>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">1.9% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">412.50 MB</span>
+              </div>
+            </li>
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">systemd-journald</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">PID 412 · Sleeping · /lib/systemd/systemd-journald</span>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">0.8% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">64.20 MB</span>
+              </div>
+            </li>
+            <li class="flex items-center justify-between px-card py-md gap-md">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium truncate">tailscaled</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">PID 988 · Sleeping · /usr/sbin/tailscaled</span>
+              </div>
+              <div class="flex flex-col items-end gap-xs shrink-0">
+                <span data-design-text-token="body" class="font-body text-body text-on-surface font-medium tabular-nums">0.3% CPU</span>
+                <span data-design-text-token="label" class="font-label text-label text-text-subtle tabular-nums">92.40 MB</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar (Shared Shell) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border max-w-md mx-auto">
+      <ul class="grid grid-cols-4">
+        <li>
+          <a href="../resumen-host/ResumenHost.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label" class="font-label text-label">Resumen</span>
+          </a>
+        </li>
+        <li>
+          <a href="../detalle-recursos/DetalleRecursos.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label" class="font-label text-label">Recursos</span>
+          </a>
+        </li>
+        <li>
+          <a href="../apps-procesos/AppsProcesos.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs bg-primary/20 text-on-surface border-t-2 border-primary">
+            <span class="material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">apps</span>
+            <span data-design-text-token="label" class="font-label text-label font-medium">Apps</span>
+          </a>
+        </li>
+        <li>
+          <a href="../host-conexion/HostConexion.html" class="flex flex-col items-center justify-center min-h-[56px] py-xs gap-xs text-text-subtle hover:text-on-surface transition-colors duration-150">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dns</span>
+            <span data-design-text-token="label" class="font-label text-label">Host</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function switchWorkloadTab(tab) {
+      const isApps = tab === 'apps';
+      document.getElementById('panel-apps').classList.toggle('hidden', !isApps);
+      document.getElementById('panel-procesos').classList.toggle('hidden', isApps);
+
+      const tApps = document.getElementById('tab-apps');
+      const tProc = document.getElementById('tab-procesos');
+
+      tApps.setAttribute('aria-selected', String(isApps));
+      tProc.setAttribute('aria-selected', String(!isApps));
+      tApps.className = isApps
+        ? 'min-h-[44px] px-md py-sm bg-primary text-on-primary rounded-sm transition-colors duration-150'
+        : 'min-h-[44px] px-md py-sm text-text-subtle hover:text-on-surface rounded-sm transition-colors duration-150';
+      tProc.className = !isApps
+        ? 'min-h-[44px] px-md py-sm bg-primary text-on-primary rounded-sm transition-colors duration-150'
+        : 'min-h-[44px] px-md py-sm text-text-subtle hover:text-on-surface rounded-sm transition-colors duration-150';
+    }
+  </script>
+
+
+</body></html>

@@ -8,7 +8,7 @@ use hostmetrics_model::{Capability, Snapshot};
 /// process list produced by an earlier process tick. Sections are selected by
 /// the collector's declared capabilities instead of by inspecting the payload;
 /// an empty vector still means "this collector found none".
-pub(crate) fn merge(target: &mut Snapshot, mut source: Snapshot, capabilities: &[Capability]) {
+pub fn merge(target: &mut Snapshot, mut source: Snapshot, capabilities: &[Capability]) {
     target.snapshot_id = source.snapshot_id;
     target.captured_at = source.captured_at;
 

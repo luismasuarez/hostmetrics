@@ -24,6 +24,18 @@ mod diskstats_linux;
 mod meminfo_linux;
 mod util;
 
+/// Low-level parsers for Linux pseudo-files.
+///
+/// They are pure functions over file contents, so they can be benchmarked and
+/// fuzzed without touching the host. Collectors wrap them with I/O.
+pub mod parsers {
+    pub use crate::battery_linux::BatteryUevent;
+    pub use crate::diskstats_linux::{
+        DiskStat, SECTOR_BYTES, parse as parse_diskstats, whole_device,
+    };
+    pub use crate::meminfo_linux::MemInfo;
+}
+
 pub use battery::BatteryCollector;
 pub use components::ComponentCollector;
 pub use cpu::CpuCollector;

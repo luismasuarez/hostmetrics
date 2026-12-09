@@ -3,8 +3,41 @@
 Agente headless en Rust que expone métricas de un host Linux a una app Android
 Kotlin/Compose mediante HTTPS con pairing y tokens.
 
-**Estado:** M2 completado (2026-12-09). Vertical slice operativo con todos los
-colectores Linux, SSE, OpenAPI 3.1, rotación de token y política de redacción.
+**Estado:** M4 completado (2026-12-09). Phase B cerrada: agente Linux con
+todos los colectores, SSE, OpenAPI 3.1, pairing, rotación de token, `.deb`
+reproducible, builds musl, hardening systemd, benches, fuzz y app Android
+Kotlin/Compose contra el contrato v1.
+
+## Qué incluye M4
+
+- App Android Kotlin + Jetpack Compose en `android/`: pairing manual y por QR,
+  pinning del fingerprint, token cifrado en Android Keystore y navegación por
+  estado.
+- Pantallas de resumen, recursos, apps/procesos con búsqueda y detalle,
+  detalle de red, sensores y host/conexión.
+- SSE `/api/v1/events` con fallback automático a polling cada 2 s y rotación
+  de token desde la app.
+- 22 iconos Tabler vendorizados como `ImageVector`; sin
+  `material-icons-extended`.
+- 19 tests unitarios y CI Android con JDK 17 y SDK 36.
+
+## Qué incluye M3
+
+- Paquete `.deb` reproducible con binario estático musl, unidad systemd
+  endurecida, usuario de sistema, configuración de ejemplo y soporte de
+  upgrade.
+- Cross-build musl para `x86_64` y `aarch64` con `cargo-zigbuild` en CI;
+  verificación de que `ring`/Rustls enlazan y de que el binario x86_64 arranca
+  con TLS.
+- Unidad systemd con `systemd-analyze security` en 1.9 (OK) y decisiones
+  documentadas para no romper GPU ni el barrido de procesos.
+- Benchmarks Criterion para parsers y para el trabajo por tick del sampler
+  (colección, merge y serialización JSON).
+- Fuzz targets para `/proc/meminfo`, `/proc/diskstats`, `uevent` de batería,
+  pairing/HMAC, configuración TOML y JSON de la API, con corpus inicial.
+- Auditoría TLS con `testssl.sh` contra el certificado autofirmado local.
+- Guía de operación ampliada: instalación, upgrade, backup/restore, hardening,
+  diagnóstico, límites y seguridad.
 
 ## Qué incluye M2
 
@@ -37,7 +70,27 @@ colectores Linux, SSE, OpenAPI 3.1, rotación de token y política de redacción
 - API `/health`, `/api/v1/pair`, `/api/v1/info`, `/api/v1/snapshot` y
   `/api/v1/processes`, con errores RFC 9457 y `request_id`.
 - CLI `init`, `run`, `pair` y `devices`, configuración TOML y apagado ordenado.
-- Unidad systemd base en `packaging/systemd/`.## Inicio rápido
+- Unidad systemd base en `packaging/systemd/`.
+
+## Inicio rápido
+
+### Paquete `.deb`
+
+```bash
+cargo build --release -p hostmetrics-daemon
+packaging/debian/build-deb.sh --binary target/release/hostmetrics \
+  --target x86_64-unknown-linux-gnu
+sudo dpkg -i target/deb/hostmetrics_0.1.0-1_amd64.deb
+sudo systemctl enable --now hostmetrics
+sudo -u hostmetrics hostmetrics --config /etc/hostmetrics/config.toml pair
+```
+
+El paquete crea el usuario `hostmetrics`, el directorio de estado, la base de
+datos y el certificado en la primera instalación. No habilita el servicio
+automáticamente. Para un binario portable, usa el target
+`x86_64-unknown-linux-musl`.
+
+### Desde el código
 
 ```bash
 cargo build -p hostmetrics-daemon
@@ -77,11 +130,26 @@ El servidor escucha solo en loopback por defecto. Para LAN o VPN ejecuta
 reinicia el daemon. El certificado autofirmado no cambia mientras exista
 `data/tls/`; si se regenera, hay que volver a hacer pairing.
 
+### App Android
+
+```bash
+cd android
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+La app pide la URL del agente (`https://<ip-lan>:7879`), el fingerprint que
+imprime `hostmetrics init`/`pair` y el código temporal. Requisitos: JDK 17,
+Android SDK 36 y Gradle wrapper 8.13.
+
 ## Documentación
 
 - Plan y decisiones: [ROADMAP.md](ROADMAP.md)
 - Contrato HTTP: [docs/api.md](docs/api.md)
-- Operación, archivos y systemd: [docs/operations.md](docs/operations.md)
+- Operación, instalación y systemd: [docs/operations.md](docs/operations.md)
+- App Android: [docs/android.md](docs/android.md)
+- Validación de M3: [docs/validation/m3.md](docs/validation/m3.md)
 - ADRs: [docs/decisions](docs/decisions)
 - OpenAPI generado: [openapi/openapi.json](openapi/openapi.json)
 
@@ -95,6 +163,24 @@ cargo deny check
 cargo audit
 cargo xtask openapi --check
 npx --yes @redocly/cli@latest lint openapi/openapi.json
+cargo bench --workspace --no-run
+systemd-analyze security --offline=yes --threshold=3 \
+  packaging/systemd/hostmetrics.service
+```
+
+Los targets de fuzz se compilan aparte:
+
+```bash
+cargo install cargo-fuzz --locked
+cargo +nightly fuzz build
+```
+
+La app Android se valida con:
+
+```bash
+cd android
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
 ```
 
 ## Licencia

@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostmetrics — Emparejar Host (QR)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6345FF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4E33D8',
+        'secondary': '#8C5FFF',
+        'tertiary': '#3B82F6',
+        'info': '#3B82F6',
+        'info-strong': '#2F6FE0',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'neutral': '#0B0C10',
+        'surface': '#12131A',
+        'surface-elevated': '#181922',
+        'border': '#232530',
+        'on-surface': '#FFFFFF',
+        'text-subtle': '#9CA3AF',
+        'text-alt': '#A1A1AA',
+        'text-muted': '#6B7280',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '32px',
+        'gutter': '24px',
+        'card': '20px',
+        'gap': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'lead': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['36px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'lead': ['18px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label': ['12px', { lineHeight: '1.0', letterSpacing: '0em', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-neutral max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Task Flow Header (Back button, no root tabs) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-md py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <a href="../host-conexion/HostConexion.html" aria-label="Volver a Host y Conexión" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-surface-elevated hover:bg-surface border border-border text-on-surface rounded-sm transition-colors duration-150 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="lead" class="font-lead text-lead text-on-surface truncate">Emparejar Host</h1>
+          <p data-design-text-token="label" class="font-label text-label text-text-subtle truncate">POST /api/v1/pair · TLS Pinning</p>
+        </div>
+      </div>
+
+      <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" role="status" class="inline-flex items-center px-sm py-xs bg-info-strong text-on-primary rounded-full uppercase shrink-0">
+        <span data-design-text-token="label" class="font-label text-label font-semibold">QR + PIN</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-md flex flex-col gap-md">
+
+      <!-- QR Scanner Viewfinder -->
+      <section aria-label="Escáner QR de emparejamiento" class="bg-surface border border-border rounded-md p-card flex flex-col items-center gap-md">
+        <div class="w-48 h-48 rounded-md bg-surface-elevated border-2 border-dashed border-primary flex flex-col items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[48px] text-primary" aria-hidden="true">qr_code_scanner</span>
+          <span data-design-text-token="label" class="font-label text-label text-text-subtle text-center px-sm">Apunta al QR de `hostmetrics pair`</span>
+        </div>
+        <p data-design-text-token="label" class="font-label text-label text-text-subtle text-center">
+          El QR incluye URL, fingerprint SHA-256 y código temporal de 48 bits.
+        </p>
+      </section>
+
+      <!-- Manual Pairing Form -->
+      <section aria-label="Ingreso manual de emparejamiento" class="bg-surface border border-border rounded-md p-card flex flex-col gap-md">
+        <h2 data-design-text-token="lead" class="font-lead text-lead text-on-surface">Ingreso manual</h2>
+
+        <div class="flex flex-col gap-xs">
+          <label for="pair-url" data-design-text-token="label" class="font-label text-label text-text-subtle">URL del agente (LAN o VPN)</label>
+          <input id="pair-url" type="url" value="https://192.168.1.42:7878" class="w-full h-[44px] bg-surface-elevated border border-border rounded-full px-md text-body font-body text-on-surface tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="pair-code" data-design-text-token="label" class="font-label text-label text-text-subtle">Código de pairing (TTL 5 min · máx 5 intentos)</label>
+          <input id="pair-code" type="text" placeholder="A1B2-C3D4-E5F6" class="w-full h-[44px] bg-surface-elevated border border-border rounded-full px-md text-body font-body text-on-surface placeholder:text-text-subtle tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="device-name" data-design-text-token="label" class="font-label text-label text-text-subtle">Nombre de este dispositivo</label>
+          <input id="device-name" type="text" value="Pixel 9" class="w-full h-[44px] bg-surface-elevated border border-border rounded-full px-md text-body font-body text-on-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+        </div>
+
+        <!-- TLS Pinning Verification Box -->
+        <div class="bg-surface-elevated border border-border rounded-sm p-sm flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">verified_user</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label" class="font-label text-label text-text-subtle">Pinning ECDSA P-256 (SHA-256)</span>
+            <span data-design-text-token="label" class="font-label text-label text-on-surface tabular-nums truncate">9F:4A:81:C0:7E:12:...:D8:C2</span>
+          </div>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-sm w-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span data-design-text-token="label" class="font-label text-label font-medium">Vincular y guardar token en Keystore</span>
+        </button>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

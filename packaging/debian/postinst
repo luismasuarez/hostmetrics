@@ -1,0 +1,43 @@
+#!/bin/sh
+# Post-installation: create the service account and first-run state.
+set -e
+
+SYSUSERS=/usr/lib/sysusers.d/hostmetrics.conf
+TMPFILES=/usr/lib/tmpfiles.d/hostmetrics.conf
+CONFIG=/etc/hostmetrics/config.toml
+DATA_DIR=/var/lib/hostmetrics
+
+if command -v systemd-sysusers >/dev/null 2>&1 && [ -f "$SYSUSERS" ]; then
+    systemd-sysusers "$SYSUSERS" || true
+fi
+if command -v systemd-tmpfiles >/dev/null 2>&1 && [ -f "$TMPFILES" ]; then
+    systemd-tmpfiles --create "$TMPFILES" || true
+fi
+
+if id hostmetrics >/dev/null 2>&1; then
+    install -d -o hostmetrics -g hostmetrics -m 0700 "$DATA_DIR"
+    if [ ! -f "$DATA_DIR/hostmetrics.redb" ] && [ -x /usr/bin/hostmetrics ] && [ -f "$CONFIG" ]; then
+        # Initialize database and TLS without rewriting the packaged conffile.
+        tmp="$(mktemp)"
+        cp "$CONFIG" "$tmp"
+        if ! /usr/bin/hostmetrics --config "$tmp" init --data-dir "$DATA_DIR" --force >/dev/null; then
+            echo "hostmetrics: warning: first-run initialization failed; run it manually" >&2
+        fi
+        rm -f "$tmp"
+        chown -R hostmetrics:hostmetrics "$DATA_DIR"
+    fi
+    chown root:hostmetrics "$CONFIG" 2>/dev/null || true
+    chmod 0640 "$CONFIG" 2>/dev/null || true
+else
+    install -d -m 0700 "$DATA_DIR"
+fi
+
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    echo "Hostmetrics installed. Enable and start it with:"
+    echo "  systemctl enable --now hostmetrics"
+    echo "Then pair a device with:"
+    echo "  sudo -u hostmetrics hostmetrics --config $CONFIG pair"
+fi
+
+exit 0

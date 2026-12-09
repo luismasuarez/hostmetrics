@@ -8,6 +8,60 @@ Todos los cambios relevantes se documentan aquí. El formato sigue
 
 ### Added
 
+#### M4 — app Android Kotlin/Compose (2026-12-09)
+
+- `android/`: app Compose con `MainActivity` única, `HostmetricsViewModel`,
+  navegación por estado y `MetricsSource` como puerto testeable.
+- Pairing manual y por QR contra `POST /api/v1/pair`; `Probar TLS` captura y
+  fija el SHA-256 del certificado antes de vincular.
+- Pinning con `X509TrustManager` propio, token AES-GCM con clave no exportable
+  de Android Keystore, `allowBackup=false` y `cleartextTrafficPermitted=false`.
+- Pantallas de resumen, recursos (CPU/núcleos, memoria/swap, GPU, discos, red,
+  batería, sensores), apps/procesos, detalle de proceso, detalle de red,
+  host/conexión y pairing.
+- SSE `/api/v1/events` con `SseParser` propio y fallback a polling cada 2 s;
+  reintento de SSE cada 10 s y cancelación del polling al recuperar el stream.
+- Rotación de token desde la app con reconstrucción del cliente pineado sin
+  I/O de red en el hilo principal.
+- 22 iconos outline de Tabler 3.56.0 vendorizados como `ImageVector`, SVG
+  fuente en `android/tools/tabler-icons/` y aviso MIT en
+  `THIRD_PARTY_NOTICES.md`; se elimina `material-icons-extended`.
+- 19 tests unitarios (DTOs, SSE, fingerprint, QR, formato y ViewModel).
+- CI Android con JDK 17, SDK 36, `testDebugUnitTest` y `assembleDebug`.
+- ADR-0011 (arquitectura del cliente) y ADR-0012 (iconos vendorizados);
+  `docs/android.md` con arquitectura, pairing, SSE, diseño, build y límites.
+
+#### M3 — packaging, hardening y verificación (2026-12-09)
+
+- `packaging/debian/`: script `build-deb.sh` reproducible sobre `dpkg-deb`,
+  `control.in`, `copyright`, `conffiles`, `postinst`, `prerm` y `postrm`.
+  Empaqueta el binario musl estático, unidad systemd, `sysusers.d`,
+  `tmpfiles.d`, configuración de ejemplo y documentación.
+- `packaging/systemd/hostmetrics.service`: hardening ampliado con
+  `ProtectKernel*`, `ProtectClock`, `ProtectControlGroups`,
+  `SystemCallFilter=@system-service` y excepciones documentadas para GPU y
+  procesos.
+- `packaging/config/hostmetrics.toml`, `packaging/tmpfiles.d/` y notas de
+  instalación, upgrade y backup/restore en `docs/operations.md`.
+- Builds musl `x86_64` y `aarch64` con `cargo-zigbuild`; script
+  `scripts/smoke-tls.sh` para verificar TLS en el binario estático.
+- `hostmetrics-benches`: Criterion para parsers y para colección, merge y
+  serialización del snapshot.
+- `fuzz/`: targets para `meminfo`, `diskstats`, `uevent`, pairing/HMAC,
+  configuración TOML y JSON de la API, con corpus inicial.
+- `scripts/tls-audit.sh` y `docs/validation/m3.md` con la auditoría
+  `testssl.sh`, el resultado de `systemd-analyze security` y los benchmarks.
+- `hostmetrics-daemon` pasa a lib+bin para que tests y fuzz puedan cargar
+  `Config` sin arrancar el proceso.
+- `hostmetrics-collectors::parsers` y `hostmetrics-core::merge` quedan como
+  API pública documentada para benches y fuzz.
+- CI: jobs de packaging reproducible, cross-build musl, benches compile, fuzz
+  build y `systemd-analyze security`.
+- ADR-0007 (paquete `.deb`), ADR-0008 (musl), ADR-0009 (hardening) y
+  ADR-0010 (verificación M3).
+- Tests de invariantes de packaging (unidad, configuración y metadatos
+  Debian).
+
 #### M2 — colectores Linux, SSE y OpenAPI (2026-12-09)
 
 - `hostmetrics-model`: campo `apps: Vec<AppGroup>` aditivo en `Snapshot`
@@ -80,9 +134,31 @@ Todos los cambios relevantes se documentan aquí. El formato sigue
   de propietario; directorios `0700`.
 - Servidor en loopback por defecto; `lan = true` es un opt-in explícito.
 - Administración remota ausente: pairing y revocación solo por CLI local.
+- M3: unidad systemd con exposición 1.9 (`systemd-analyze security`), sin
+  capacidades y con filtro de syscalls; el conffile es `root:hostmetrics 0640`
+  y el `.deb` no arranca el servicio automáticamente.
+- M3: TLS 1.2/1.3 con `ring`; auditoría `testssl.sh` sin TLS 1.0/1.1 ni
+  cifrados no-AEAD.
+- M4: la app solo acepta el certificado cuyo SHA-256 está fijado, guarda el
+  token cifrado en Keystore y no escribe credenciales en logs ni en la UI.
 
 ### Gates
 
+- M4 local verde (2026-12-09): `./gradlew testDebugUnitTest` (19 tests),
+  `./gradlew assembleDebug`, instalación en Samsung A54 con pairing real,
+  SSE/polling, navegación por todas las secciones y rotación de token sin
+  crash ni `NetworkOnMainThreadException`.
+- M4 CI (2026-12-09): job `android` con JDK 17, SDK 36,
+  `testDebugUnitTest`, `assembleDebug` y APK como artefacto.
+- M3 local verde (2026-12-09): `cargo fmt --all --check`,
+  `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
+  `cargo test --workspace --all-features` (129 tests), `cargo deny check`,
+  `cargo audit`, `cargo xtask openapi --check`,
+  `npx @redocly/cli lint openapi/openapi.json`,
+  `cargo bench --workspace --no-run`, `systemd-analyze security` (1.9),
+  `testssl.sh` y `.deb` reproducible con instalación limpia.
+- M3 CI (2026-12-09): jobs para cross-build musl x86_64/aarch64, packaging
+  con binario musl y `cargo +nightly fuzz build`.
 - M2 verde (2026-12-09): `cargo fmt --all --check`,
   `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
   `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`,
