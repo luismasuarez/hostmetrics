@@ -6,7 +6,7 @@ exclude = ["fuzz"]
 [workspace.package]
 edition = "2024"
 rust-version = "1.95"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT OR Apache-2.0"
 
 [workspace.lints.rust]
@@ -19,14 +19,14 @@ expect_used = "deny"
 
 [workspace.dependencies]
 # Internal crates.
-hostmetrics-auth = { path = "crates/hostmetrics-auth", version = "0.1.0" }
-hostmetrics-collectors = { path = "crates/hostmetrics-collectors", version = "0.1.0" }
-hostmetrics-core = { path = "crates/hostmetrics-core", version = "0.1.0" }
-hostmetrics-model = { path = "crates/hostmetrics-model", version = "0.1.0" }
-hostmetrics-plugin-api = { path = "crates/hostmetrics-plugin-api", version = "0.1.0" }
-hostmetrics-server = { path = "crates/hostmetrics-server", version = "0.1.0" }
-hostmetrics-storage = { path = "crates/hostmetrics-storage", version = "0.1.0" }
-hostmetrics-test-support = { path = "crates/hostmetrics-test-support", version = "0.1.0" }
+hostmetrics-auth = { path = "crates/hostmetrics-auth", version = "0.2.0" }
+hostmetrics-collectors = { path = "crates/hostmetrics-collectors", version = "0.2.0" }
+hostmetrics-core = { path = "crates/hostmetrics-core", version = "0.2.0" }
+hostmetrics-model = { path = "crates/hostmetrics-model", version = "0.2.0" }
+hostmetrics-plugin-api = { path = "crates/hostmetrics-plugin-api", version = "0.2.0" }
+hostmetrics-server = { path = "crates/hostmetrics-server", version = "0.2.0" }
+hostmetrics-storage = { path = "crates/hostmetrics-storage", version = "0.2.0" }
+hostmetrics-test-support = { path = "crates/hostmetrics-test-support", version = "0.2.0" }
 
 # Runtime, HTTP and TLS.
 axum = { version = "0.8.9", default-features = false, features = [
@@ -72,6 +72,7 @@ uuid = { version = "1.29.3", features = ["v4", "serde"] }
 
 # Configuration, CLI and telemetry.
 clap = { version = "4.6.10", features = ["derive", "env"] }
+qrcode = { version = "0.15.0", default-features = false, features = ["std"] }
 toml = "1.2.3"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }

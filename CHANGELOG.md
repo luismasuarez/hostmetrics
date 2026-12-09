@@ -8,9 +8,26 @@ Todos los cambios relevantes se documentan aquí. El formato sigue
 
 _Nada todavía._
 
-## [0.1.0] - 2026-12-09
+## [0.2.0] - 2026-12-09
 
 ### Added
+
+#### M6 — onboarding QR-first (2026-12-09)
+
+- `hostmetrics pair` renderiza el QR de pairing por defecto con el payload
+  `{v, url, fingerprint_sha256, code}`; `--no-qr` y `--json` siguen
+  disponibles y el texto mantiene código, URL y fingerprint.
+- `hostmetrics onboard`: activa LAN, inicializa estado y certificado, ajusta
+  propietario y permisos, arranca `hostmetrics.service`, espera el socket y
+  crea el par con QR. `--url`, `--no-start`, `--no-qr` y `--json` como
+  escotillas.
+- Puesta en marcha en tres pasos: `.deb`, `sudo hostmetrics onboard`, escanear.
+- QR forzado a negro sobre blanco en terminales para temas oscuros.
+- Dependencia `qrcode` 0.15 sin la feature `image`; solo render Unicode.
+- Tests del payload del QR, del render y del parsing del subcomando `onboard`.
+- `onboard` reinicia el servicio tras reescribir la configuración para que un
+  cambio de bind/LAN se aplique aunque ya estuviera corriendo.
+- ADR-0014.
 
 #### M5 — release v0.1.0 (2026-12-09)
 
@@ -167,6 +184,10 @@ _Nada todavía._
 
 ### Gates
 
+- M6 local verde (2026-12-09): `cargo test --workspace --all-features` (tests
+  de payload QR, render y subcomando `onboard`), QR renderizado en terminal y
+  en pipe, `onboard --no-start` y fallback sin systemd/root, `assembleRelease`
+  0.2.0 con R8.
 - M5 local verde (2026-12-09): `./gradlew assembleRelease` firmado
   (`apksigner verify`), instalación del APK de release, pairing, SSE y
   snapshot con R8 activo; `cargo fmt` y `cargo test --workspace` en verde.

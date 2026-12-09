@@ -82,9 +82,15 @@ cargo zigbuild --release --locked -p hostmetrics-daemon \
 packaging/debian/build-deb.sh --target x86_64-unknown-linux-musl
 
 # Instalar en un host limpio.
-sudo dpkg -i target/deb/hostmetrics_0.1.0-1_amd64.deb
-sudo systemctl enable --now hostmetrics
+sudo dpkg -i target/deb/hostmetrics_0.2.0-1_amd64.deb
+sudo hostmetrics onboard
 ```
+
+`onboard` activa LAN, inicializa estado y certificado, ajusta el propietario al
+usuario de servicio, arranca `hostmetrics.service` y muestra el QR de pairing.
+Es la superficie recomendada de tres pasos: instalar, `onboard`, escanear.
+Se puede volver a ejecutar para cambiar el bind o el puerto: reescribe la
+configuración y reinicia el servicio.
 
 El `postinst` ejecuta `systemd-sysusers` y `systemd-tmpfiles`, crea la base de
 datos y el certificado con `hostmetrics init` si aún no existen, y ajusta los
@@ -231,6 +237,13 @@ sudo -u hostmetrics hostmetrics --config /etc/hostmetrics/config.toml pair
 sudo -u hostmetrics hostmetrics --config /etc/hostmetrics/config.toml devices
 sudo -u hostmetrics hostmetrics --config /etc/hostmetrics/config.toml devices --revoke <uuid>
 ```
+
+`pair` muestra el código y un QR con `{v, url, fingerprint_sha256, code}` que
+la app escanea. Opciones útiles:
+
+- `--url https://<ip>:7878` para fijar la URL del QR (VPN, Tailscale, hostname).
+- `--no-qr` para mostrar solo el código.
+- `--json` para automatización.
 
 El código dura 5 minutos y admite 5 intentos. El token se muestra una sola vez
 en la respuesta HTTP de `POST /api/v1/pair`; el cliente debe guardarlo en el

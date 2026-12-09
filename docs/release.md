@@ -1,6 +1,6 @@
 # Release
 
-Proceso de publicación de la v0.1.0 y siguientes. La versión vive en
+Proceso de publicación de la v0.2.0 y siguientes. La versión vive en
 `Cargo.toml` (`[workspace.package].version`) y en
 `android/app/build.gradle.kts` (`appVersionName`/`appVersionCode`).
 
@@ -34,8 +34,8 @@ sale **sin firmar** y el workflow lo avisa en el log; no es instalable fuera de
 ## Tag y publicación
 
 ```bash
-git tag -a v0.1.0 -m "Hostmetrics 0.1.0"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "Hostmetrics 0.2.0"
+git push origin v0.2.0
 ```
 
 El workflow construye los artefactos y crea la release con notas generadas.

@@ -8,8 +8,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val appVersionName = "0.1.0"
-val appVersionCode = 1
+val appVersionName = "0.2.0"
+val appVersionCode = 2
 
 // Release signing lives outside the repository. Point HOSTMETRICS_KEYSTORE_PROPERTIES
 // at a properties file with storeFile/storePassword/keyAlias/keyPassword, or place it

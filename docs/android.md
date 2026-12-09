@@ -47,8 +47,11 @@ android/app/src/main/java/dev/hostmetrics/app/
 
 ## Pairing y seguridad
 
+- El agente imprime un QR por defecto (`hostmetrics pair` o `sudo
+  hostmetrics onboard`) con el payload
+  `{v, url, fingerprint_sha256, code}`. La app lo escanea y rellena URL,
+  fingerprint y código sin teclearlos.
 - `POST /api/v1/pair` con `code` y `device_name`.
-- QR esperado: `{v,url,fingerprint_sha256,code}`.
 - La app fija el SHA-256 del certificado con un `X509TrustManager` propio. No
   usa el trust store del sistema para el agente y no acepta otro certificado.
 - El token se guarda con AES-GCM; la clave AES-256 vive en Android Keystore y
@@ -141,9 +144,10 @@ hostmetrics --config /tmp/hostmetrics-android/config.toml run
 hostmetrics --config /tmp/hostmetrics-android/config.toml pair
 ```
 
-En la app: URL `https://<ip-lan>:7879`, fingerprint que imprime `init`/`pair`,
-código de pairing y nombre del dispositivo. `Probar TLS` valida el certificado
-antes de vincular.
+En la app: escanea el QR que imprime `pair` y el pairing queda hecho. Si usas
+entrada manual, la URL es `https://<ip-lan>:7879`, el fingerprint lo imprime
+`init`/`pair` y el código se escribe como 12 caracteres hex. `Probar TLS`
+valida el certificado antes de vincular.
 
 ## Validación
 

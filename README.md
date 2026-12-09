@@ -3,19 +3,30 @@
 Agente headless en Rust que expone métricas de un host Linux a una app Android
 Kotlin/Compose mediante HTTPS con pairing y tokens.
 
-**Estado:** v0.1.0 (2026-12-09). Phase B cerrada: agente Linux con todos los
-colectores, SSE, OpenAPI 3.1, pairing, rotación de token, `.deb` reproducible,
-builds musl, hardening systemd, benches, fuzz y app Android Kotlin/Compose
-contra el contrato v1.
+**Estado:** v0.2.0 (2026-12-09). Phase B cerrada: agente Linux con todos los
+colectores, SSE, OpenAPI 3.1, pairing QR por defecto, rotación de token, `.deb`
+reproducible, builds musl, hardening systemd, benches, fuzz y app Android
+Kotlin/Compose contra el contrato v1.
 
-## Release v0.1.0
+## Puesta en marcha (3 pasos)
+
+```bash
+sudo dpkg -i hostmetrics_0.2.0-1_amd64.deb
+sudo hostmetrics onboard        # LAN + servicio + QR de pairing
+```
+
+Escanea el QR con la app y listo. Si el móvil llega por otra interfaz (VPN,
+Tailscale), usa `sudo hostmetrics onboard --url https://<ip>:7878`. Para ver
+el código sin QR: `hostmetrics pair --no-qr`.
+
+## Release v0.2.0
 
 Un tag `v*` publica binarios musl x86_64/aarch64, `.deb` amd64, APK/AAB de
 Android, `SHA256SUMS` y notas generadas en GitHub Releases.
 
 ```bash
-git tag -a v0.1.0 -m "Hostmetrics 0.1.0"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "Hostmetrics 0.2.0"
+git push origin v0.2.0
 ```
 
 La firma Android vive fuera del repositorio y se configura en CI con secretos;
@@ -93,14 +104,13 @@ el proceso completo está en [docs/release.md](docs/release.md).
 cargo build --release -p hostmetrics-daemon
 packaging/debian/build-deb.sh --binary target/release/hostmetrics \
   --target x86_64-unknown-linux-gnu
-sudo dpkg -i target/deb/hostmetrics_0.1.0-1_amd64.deb
-sudo systemctl enable --now hostmetrics
-sudo -u hostmetrics hostmetrics --config /etc/hostmetrics/config.toml pair
+sudo dpkg -i target/deb/hostmetrics_0.2.0-1_amd64.deb
+sudo hostmetrics onboard
 ```
 
-El paquete crea el usuario `hostmetrics`, el directorio de estado, la base de
-datos y el certificado en la primera instalación. No habilita el servicio
-automáticamente. Para un binario portable, usa el target
+`onboard` activa LAN, crea estado y certificado, arranca el servicio y muestra
+el QR de pairing. El paquete crea el usuario `hostmetrics`; no habilita el
+servicio por sí solo. Para un binario portable, usa el target
 `x86_64-unknown-linux-musl`.
 
 ### Desde el código

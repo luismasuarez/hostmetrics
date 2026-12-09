@@ -1,6 +1,6 @@
 # Deep Plan — Hostmetrics (Phase A)
 
-> **Estado:** Phase A cerrada. Phase B: **M0 completado** (2026-12-08), **M1 completado** (2026-12-09), **M2 completado** (2026-12-09), **M3 completado** (2026-12-09), **M4 completado** (2026-12-09) y **M5 completado** (2026-12-09, v0.1.0).
+> **Estado:** Phase A cerrada. Phase B: **M0 completado** (2026-12-08), **M1 completado** (2026-12-09), **M2 completado** (2026-12-09), **M3 completado** (2026-12-09), **M4 completado** (2026-12-09), **M5 completado** (2026-12-09, v0.1.0) y **M6 completado** (2026-12-09, v0.2.0).
 > **Fecha:** 2026-12-09
 > **Carpeta:** `/home/luisma/dev/active/hostmetrics`
 > **Nota:** el plan nació como “Hostscope”; el nombre definitivo es **Hostmetrics**.
@@ -137,6 +137,7 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 | **M3** ✅ | Packaging `.deb`, builds musl x86_64/aarch64, hardening, benches, fuzz, docs de operaciones | `systemd-analyze security` 1.9, `testssl.sh`, benchmarks, `.deb` reproducible; cross-build y fuzz en CI (verde local 2026-12-09) |
 | **M4** ✅ | App Android Kotlin/Compose | Vertical slice contra el contrato v1; pairing/pinning/Keystore, SSE con polling de respaldo, 19 tests y build en CI (verde 2026-12-09) |
 | **M5** ✅ | Release v0.1.0 | R8+firma, workflow de release por tag, binarios musl, `.deb`, APK/AAB, `SHA256SUMS`, docs y ADR (verde 2026-12-09) |
+| **M6** ✅ | Onboarding QR-first | `pair` con QR por defecto y `onboard` en un comando; 3 pasos de puesta en marcha (verde 2026-12-09) |
 
 **M0 completado (2026-12-08):**
 
@@ -278,6 +279,25 @@ evaluar tests instrumentados y foreground service.
 foreground service para Doze, tests instrumentados, actualización in-app y
 hardening adicional del agente.
 
+**M6 completado (2026-12-09) — onboarding QR-first (v0.2.0):**
+
+- `hostmetrics pair` imprime el QR por defecto con el contrato de la app
+  `{v, url, fingerprint_sha256, code}`; `--no-qr`, `--url` y `--json` cubren
+  terminales, VPN y scripts.
+- `hostmetrics onboard` en un solo comando: LAN + bind, init de config/DB/TLS,
+  propietario `hostmetrics`, `systemctl enable --now`, espera del socket y
+  pairing con QR.
+- Puesta en marcha en **3 pasos**: `dpkg -i`, `sudo hostmetrics onboard`,
+  escanear el QR.
+- Render Unicode con `qrcode` 0.15 sin feature `image`; polaridad forzada en
+  terminales oscuros.
+- Tests del payload, del render y del subcomando; ADR-0014.
+- v0.2.0: `Cargo.toml`, crates internos y app Android (`versionCode 2`).
+
+**Siguiente paso: v0.2.x.** Publicar `v0.2.0` con el APK firmado y decidir M7:
+foreground service para Doze, tests instrumentados, actualización in-app y
+hardening adicional del agente.
+
 ## 9. Estructura objetivo (resumen)
 
 ```
@@ -285,7 +305,7 @@ hostmetrics/
 ├─ Cargo.toml, rust-toolchain.toml, rustfmt.toml, clippy.toml, deny.toml
 ├─ .github/workflows/{ci,release}.yml
 ├─ docs/{architecture,api,security,plugins,operations,android,release}.md
-├─ docs/decisions/ADR-0001..0013*.md
+├─ docs/decisions/ADR-0001..0014*.md
 ├─ docs/validation/m3.md
 ├─ openapi/openapi.json
 ├─ crates/
