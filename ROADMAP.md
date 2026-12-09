@@ -1,0 +1,237 @@
+# Deep Plan — Hostmetrics (Phase A)
+
+> **Estado:** Phase A cerrada. Phase B iniciada: **M0 completado** el 2026-12-08. Siguiente: **M1**.
+> **Fecha:** 2026-12-08
+> **Carpeta:** `/home/luisma/dev/active/hostmetrics`
+> **Nota:** el plan nació como “Hostscope”; el nombre definitivo es **Hostmetrics**.
+
+## 1. Objetivo
+
+Agente headless en **Rust** que se instala en un host Linux, muestrea CPU, memoria, GPU, red, discos, batería, componentes, procesos y apps agrupadas con la misma jerarquía de información que Resources, y lo expone por HTTPS con pairing y tokens a una app **Android Kotlin/Compose**. Sin copiar código GPL de Resources; solo se usa como referencia de UX.
+
+## 2. Decisiones congeladas
+
+| Decisión | Valor |
+|---|---|
+| Cliente Android | Kotlin + Jetpack Compose |
+| Plataforma v1 | Linux x86_64 y aarch64 |
+| Acceso | LAN o VPN (Tailscale/WireGuard); sin exposición directa a internet |
+| Modo | Read-only; sin matar procesos ni administración remota |
+| Nombre | **Hostmetrics** |
+| CI | GitHub Actions |
+| Licencia | MIT OR Apache-2.0 |
+| API | `/api/v1`, aditiva; ruptura → `/api/v2` |
+| Almacenamiento | redb embebido + audit JSONL |
+| TLS | Certificado autofirmado + pinning; `tls-rustls-ring` |
+
+**Fuera de v1:** Windows/macOS, control de procesos, flota multi-host, plugins dinámicos/WASM, Web UI, historial/time-series, Prometheus, mDNS, Docker, OAuth/OIDC, mTLS, CORS, compresión.
+
+## 3. Arquitectura
+
+Monolito modular con arquitectura hexagonal (puertos y adaptadores), un solo binario, sin microservicios.
+
+```
+hostmetrics-daemon (composition root: CLI, config, systemd, señales)
+├─ hostmetrics-server   (axum, auth, SSE, TLS, OpenAPI)
+├─ hostmetrics-core     (sampler, registry, policy, apps)
+├─ hostmetrics-collectors (sysinfo + parsers Linux)
+├─ hostmetrics-auth     (pairing, tokens, scopes)
+├─ hostmetrics-storage  (redb, audit JSONL)
+├─ hostmetrics-plugin-api (Collector SPI)
+├─ hostmetrics-model    (tipos puros)
+└─ hostmetrics-test-support
+```
+
+Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model ← auth ← storage`; `core/auth/storage ← server`; todo ← `daemon`.
+
+**Stack:** Rust 1.100.0, edition 2024, MSRV 1.95; axum 0.8.9; axum-server 0.9.2; tokio 1.54.1; sysinfo 0.40.5; utoipa 6.0.0 + utoipa-axum 0.3.0; redb 5.0.1; rcgen 0.14.12; governor 0.10.4.
+
+**Alternativas descartadas:** forkear Resources (GPL + GTK escritorio), Go + Glances (runtime Python), microservicios, JWT, mTLS obligatorio, SQLite, `nvml-wrapper` (sysinfo ya expone GPU), `figment`, plugins dinámicos en v1.
+
+## 4. Bloques funcionales
+
+| Bloque | Responsabilidad | Decisión clave |
+|---|---|---|
+| **B0 Workspace** | 9 crates + `xtask`, lints, CI, deny/audit | `unsafe_code = "forbid"`; `unwrap_used`/`expect_used` deny en libs |
+| **B1 Modelo** | `Snapshot`, `HostInfo`, CPU, memoria, GPU, red, discos, batería, componentes, procesos, apps, capacidades | Tipos puros, sin I/O; porcentajes válidos y bytes saturantes |
+| **B2 Plugin SPI** | `Collector`, metadata, `SnapshotBuilder`, errores, `PLUGIN_API_VERSION = 1` | Strategy + Registry + Builder; extensiones en `Snapshot.extensions` |
+| **B3 Core** | Sampler en hilo dedicado, cadencias, backoff, aislamiento de pánicos, política de visibilidad, agrupación de apps | Observer (`watch`), circuit breaker por colector |
+| **B4 Colectores** | CPU/mem/host/load, procesos, discos, red, GPU, componentes, batería | sysinfo 0.40 + parsers Linux (`/proc/meminfo`, `/proc/diskstats`, `/sys/class/power_supply`) |
+| **B5 Apps** | Agrupa procesos por ejecutable/nombre; suma CPU/mem/GPU y PIDs | `GET /api/v1/apps`; sin iconos en v1 |
+| **B6 Auth** | Código de pairing, tokens, scopes, expiración, rotación, revocación | Código 48 bits, TTL 5 min, 5 intentos; token 32 bytes; SHA-256 en reposo |
+| **B7 Storage** | Tablas redb `devices`, `tokens`, `pairing`, `meta`; audit JSONL | Repositorios; schema version; permisos 0600 |
+| **B8 TLS** | Certificado autofirmado P-256, SANs, fingerprint | `rcgen` + `RustlsConfig::from_pem`; regenerar exige re-pair |
+| **B9 API** | axum, DTOs, RFC 9457, bearer auth, SSE, OpenAPI 3.1, límites | `/api/v1/*`, `/health`, `/ready`, `/openapi.json` |
+| **B10 Config/CLI** | TOML con `deny_unknown_fields`, overrides, `init/run/pair/devices/tls/config` | Validación al arrancar; admin solo local |
+| **B11 Daemon** | Wiring, tracing JSON, señales, shutdown ordenado | `SIGTERM`/`SIGINT`; deadline 10 s; parar sampler; flush audit |
+| **B12 Packaging** | systemd, sysusers, tmpfiles, `.deb`, builds musl | `StateDirectory`, hardening, `systemd-analyze security` |
+| **B13 Android** | Contrato de cliente: QR, pinning, token, pantallas, SSE/polling | Implementación fuera de Phase B |
+
+**Cadencias por defecto:** CPU/memoria/red 1 s; GPU/procesos 2 s; discos/componentes 5 s; batería 10 s. Configurables.
+
+**Aislamiento:** backoff 1→60 s y desactivación tras 10 fallos consecutivos; estado en `/info`; un pánico no tumba el sampler.
+
+**GPU:** `sysinfo::Gpus` da uso, memoria, vendor, modelo y PCI. Temperatura/potencia quedan `null` en v1.
+
+## 5. Modelo de plugins
+
+1. **Compilación (v1):** un crate implementa `Collector` y se registra explícitamente en el composition root. Sin `inventory`/linker magic.
+2. **Configuración (v1):** habilitar/cadencia por colector, redacción de cmdline/usuarios/IPs/MACs, límites de procesos y extensiones.
+3. **Runtime (diferido):** sidecar JSON-RPC por Unix socket, sin ABI dinámica. WASM solo si se necesita código no confiable.
+
+`hostmetrics-plugin-api` empieza en `0.1.0`; pasa a `1.0.0` con el primer plugin externo. Cambios incompatibles suben versión mayor. La app ignora secciones desconocidas.
+
+## 6. API v1
+
+| Método | Ruta | Auth | Notas |
+|---|---|---|---|
+| GET | `/health` | No | Liveness mínimo |
+| GET | `/ready` | No | 503 si el snapshot está viejo |
+| GET | `/openapi.json` | No | Sin datos sensibles |
+| POST | `/api/v1/pair` | No | Rate limit 5/min por IP |
+| GET | `/api/v1/info` | Bearer | Versión, host_id, colectores y capacidades |
+| GET | `/api/v1/snapshot` | Bearer | CPU, memoria, GPU, red, discos, batería, componentes |
+| GET | `/api/v1/cpu` | Bearer | — |
+| GET | `/api/v1/memory` | Bearer | Incluye cached/buffers/SReclaimable en Linux |
+| GET | `/api/v1/gpus` | Bearer | Puede ser `[]` |
+| GET | `/api/v1/networks` | Bearer | Totales, tasas, IPs, link speed |
+| GET | `/api/v1/disks` | Bearer | Uso, FS, removable, I/O |
+| GET | `/api/v1/batteries` | Bearer | — |
+| GET | `/api/v1/components` | Bearer | Temperaturas |
+| GET | `/api/v1/apps` | Bearer | Agrupación por ejecutable |
+| GET | `/api/v1/processes` | Bearer | `sort`, `limit`, `offset`; máx. 200 |
+| GET | `/api/v1/processes/{pid}` | Bearer | Detalle |
+| GET | `/api/v1/events` | Bearer | SSE, último snapshot |
+| POST | `/api/v1/devices/rotate` | Bearer | Rotación de token |
+
+**Auth:** `Authorization: Bearer <token>`; scopes `read` en v1; `control` reservado. Errores `application/problem+json` (RFC 9457) con `request_id`. `snake_case` en JSON; timestamps RFC 3339 UTC.
+
+**Pairing:** `hostmetrics pair` genera código `XXXX-XXXX-XXXX`, TTL 5 min, 5 intentos, un solo uso; guarda HMAC-SHA256. QR: `{v, url, fingerprint_sha256, code}`. El servidor devuelve el token una sola vez; la app lo guarda en Keystore.
+
+**TLS:** bind localhost por defecto; `--lan` explícito. SANs: hostname, `localhost`, loopback y todas las IPs locales al generar. Si se regenera el certificado, hay que re-pair.
+
+## 7. Seguridad y licencia
+
+- Rate limit en `/pair`, body limit 16 KiB, timeouts, sin shell, sin rutas arbitrarias.
+- Redacción configurable de cmdline/usuarios/IPs/MACs.
+- Admin solo por CLI local; nada de administración remota.
+- systemd: usuario dedicado, `ProtectSystem=strict`, `NoNewPrivileges`, `PrivateTmp`, `RestrictAddressFamilies`, `CapabilityBoundingSet=`.
+- Auditoría JSONL: pairing, fallos de auth, rotación y revocación.
+- OWASP API Top 10 2023 cubierto en API2/3/4/5/8/9; SSRF no aplica.
+- **Licencia:** MIT OR Apache-2.0. Sin código de Resources; solo referencia visual/UX. `cargo-deny` con allowlist permisiva.
+
+## 8. Roadmap
+
+| Fase | Entregable | Gate |
+|---|---|---|
+| **M0** ✅ | Workspace, lints, CI, `model`, `plugin-api`, `test-support`, `xtask`, ADRs 0001 | `fmt`, `clippy -D warnings`, `test`, `deny`, `audit` (verde 2026-12-08) |
+| **M1** | Sampler + colectores CPU/mem/procesos + auth/pairing + redb + TLS + API `/health`/`/info`/`/snapshot`/`/processes` + CLI + systemd | Flujo real: `init → run → pair → curl` con token; tests de auth/TLS |
+| **M2** | Red/discos/GPU/componentes/batería/apps + SSE + OpenAPI + política de redacción + audit + docs | Paridad de datos Linux; OpenAPI lint; SSE; tests de contrato |
+| **M3** | Packaging `.deb`, builds musl x86_64/aarch64, hardening, benches, fuzz, docs de operaciones | `systemd-analyze security`, cross-build, `testssl.sh`, benchmarks |
+| **M4** | App Android Kotlin/Compose | Plan aparte; usa el contrato v1 |
+
+**M0 completado (2026-12-08):**
+
+- Workspace con 9 crates + `xtask`; `model`, `plugin-api` y `test-support` implementados; el resto son stubs documentados.
+- `Snapshot`, métricas, procesos, apps, capacidades y validación de invariantes.
+- `Collector`, `CollectorMetadata`, `SnapshotBuilder`, errores y `PLUGIN_API_VERSION`.
+- CI de GitHub Actions, `deny.toml`, `cargo-audit`, ADR-0001.
+- Gates verdes: `cargo fmt --all --check`, `cargo clippy ... -D warnings`, `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`.
+
+**Siguiente paso: M1.** Vertical slice con sampler, colectores CPU/mem/procesos, auth/pairing, redb, TLS, API base y CLI.
+
+## 9. Estructura objetivo (resumen)
+
+```
+hostmetrics/
+├─ Cargo.toml, rust-toolchain.toml, rustfmt.toml, clippy.toml, deny.toml
+├─ .github/workflows/ci.yml
+├─ docs/{architecture,api,security,plugins,operations}.md
+├─ docs/decisions/ADR-0001..0006*.md
+├─ openapi/openapi.json
+├─ crates/
+│  ├─ hostmetrics-model/
+│  ├─ hostmetrics-plugin-api/
+│  ├─ hostmetrics-core/
+│  ├─ hostmetrics-collectors/
+│  ├─ hostmetrics-auth/
+│  ├─ hostmetrics-storage/
+│  ├─ hostmetrics-server/
+│  ├─ hostmetrics-daemon/
+│  └─ hostmetrics-test-support/
+├─ examples/plugin-demo/
+├─ xtask/
+├─ packaging/{systemd,sysusers.d,tmpfiles.d,debian}/
+├─ benches/
+└─ fuzz/
+```
+
+Detalle de módulos acordado: `model` (host, cpu, memory, gpu, network, disk, battery, component, process, app, capability, error); `plugin-api` (collector, metadata, builder, capability, error, version); `core` (registry, sampler, schedule, policy, clock, apps, error); `collectors` (system, process, disk, network, gpu, component, battery_linux, meminfo_linux, diskstats_linux, util); `auth` (device, pairing, token, scope, ports, rate_limit, error); `storage` (redb_store, audit, schema, error); `server` (router, state, auth, error, openapi, tls, layers, dto/*, handlers/*); `daemon` (main, cli, config, app, bootstrap, telemetry, signals).
+
+## 10. Riesgos principales
+
+| Riesgo | Mitigación |
+|---|---|
+| `sysinfo` 0.40 cambió APIs (`new_all` → `Result`) | Versión pinneada; adaptadores aislados; tests por colector |
+| GPU depende de NVML/Vulkan y drivers | `Option`; `/info` marca `unavailable`; probar en hardware real |
+| Procesos de otros usuarios restringidos (`CAP_SYS_PTRACE`/`CAP_PERFMON`) | No elevar privilegios; documentar y exponer `permission_denied` |
+| Certificado + cambio de IP rompe pinning | Incluir IPs al generar; regeneración explícita; re-pair |
+| Android Doze detiene SSE/polling | v1 solo foreground; foreground service/WorkManager después |
+| `ring` + musl/ARM | `cargo-zigbuild`/`cross` en CI; fallback documentado |
+| Hardening systemd vs GPU (`MemoryDenyWriteExecute`) | Drop-in por feature; validar con `systemd-analyze security` |
+| Deriva de OpenAPI | `xtask openapi --check` + lint en CI |
+| Sobrediseño | Sin bus de eventos, sin WASM, sin motor de reglas; lista “out” cerrada |
+
+## 11. Referencias y contexto
+
+**Versiones consultadas el 2026-12-08** vía `crates.io` API y docs.rs/Context7/GitHub raw.
+
+| Área | Versión | Enlace |
+|---|---|---|
+| Rust estable instalado | 1.100.0 | `rustc -Vv`; https://doc.rust-lang.org/ |
+| axum | 0.8.9 | https://docs.rs/axum/0.8.9/axum/ · SSE: https://docs.rs/axum/0.8.9/axum/response/sse/index.html |
+| axum-server | 0.9.2 | https://docs.rs/axum-server/0.9.2/axum_server/ · RustlsConfig: https://docs.rs/axum-server/0.9.2/axum_server/tls_rustls/struct.RustlsConfig.html |
+| tokio | 1.54.1 | https://docs.rs/tokio/1.54.1/tokio/ · watch: https://docs.rs/tokio/1.54.1/tokio/sync/watch/struct.Sender.html |
+| tokio-stream | 0.1.19 | https://docs.rs/tokio-stream/0.1.19/tokio_stream/wrappers/struct.WatchStream.html |
+| tokio-util | 0.7.20 | https://docs.rs/tokio-util/0.7.20/tokio_util/sync/struct.CancellationToken.html |
+| sysinfo | 0.40.5 | https://docs.rs/sysinfo/0.40.5/sysinfo/ · System: https://docs.rs/sysinfo/0.40.5/sysinfo/struct.System.html · GPU: https://docs.rs/sysinfo/0.40.5/sysinfo/struct.Gpus.html · Process: https://docs.rs/sysinfo/0.40.5/sysinfo/struct.Process.html · Disks: https://docs.rs/sysinfo/0.40.5/sysinfo/struct.Disk.html · Network: https://docs.rs/sysinfo/0.40.5/sysinfo/struct.NetworkData.html · Components: https://docs.rs/sysinfo/0.40.5/sysinfo/struct.Component.html · Migración: https://github.com/GuillaumeGomez/sysinfo/blob/v0.40.5/migration_guide.md |
+| utoipa / utoipa-axum | 6.0.0 / 0.3.0 | https://docs.rs/utoipa/6.0.0/utoipa/ · https://docs.rs/utoipa-axum/0.3.0/utoipa_axum/router/struct.OpenApiRouter.html |
+| rustls | 0.23.48 | https://docs.rs/rustls/0.23.48/rustls/ |
+| rcgen | 0.14.12 | https://docs.rs/rcgen/0.14.12/rcgen/ |
+| redb | 5.0.1 | https://docs.rs/redb/5.0.1/redb/ |
+| governor | 0.10.4 | https://docs.rs/governor/0.10.4/governor/struct.RateLimiter.html |
+| getrandom | 0.4.4 | https://docs.rs/getrandom/0.4.4/getrandom/fn.fill.html |
+| tower-http | 0.7.1 | https://docs.rs/tower-http/0.7.1/tower_http/ |
+| toml | 1.2.3 | https://docs.rs/toml/1.2.3/toml/ |
+| time / uuid / serde | 0.3.55 / 1.29.3 / 1.0.230 | https://docs.rs/time/0.3.55/time/ · https://docs.rs/uuid/1.29.3/uuid/ · https://docs.rs/serde/1.0.230/serde/ |
+| RFC 9457 (Problem Details) | — | https://www.rfc-editor.org/rfc/rfc9457.html |
+| OWASP API Security Top 10 2023 | — | https://owasp.org/API-Security/editions/2023/en/0x11-t10/ |
+| Rust API Guidelines | — | https://rust-lang.github.io/api-guidelines/checklist.html |
+| Linux `/proc` | 7.4.0-rc6 | https://docs.kernel.org/filesystems/proc.html |
+| systemd hardening | latest | https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html · https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html |
+| OpenAPI 3.1 | — | https://spec.openapis.org/oas/v3.1.0.html |
+| SemVer | — | https://semver.org/ |
+| Resources (solo UX, GPL-3.0) | — | https://apps.gnome.org/Resources/ · https://gitlab.gnome.org/GNOME/Incubator/resources |
+| Android Compose / Keystore / Network Security | — | https://developer.android.com/develop/ui/compose · https://developer.android.com/privacy-and-security/keystore · https://developer.android.com/privacy-and-security/security-config |
+| GitHub Actions | — | https://docs.github.com/en/actions |
+| cargo-deny / RustSec / testssl.sh | — | https://embarkstudios.github.io/cargo-deny/ · https://rustsec.org/ · https://testssl.sh/ |
+| Schemathesis / Redocly | — | https://schemathesis.readthedocs.io/ · https://redocly.com/docs/cli/ |
+| cargo-zigbuild / cargo-deb | — | https://github.com/rust-cross/cargo-zigbuild · https://github.com/kornelski/cargo-deb |
+
+**Datos reales del host usados como referencia:** `/proc/stat`, `/proc/meminfo`, `/proc/net/dev`; existe `/sys/class/power_supply/BAT0`; no hay `nvidia-smi`, `rocm-smi` ni `intel_gpu_top`, así que GPU no se pudo validar en este host.
+
+## 12. Handoff para la próxima sesión
+
+1. Leer este `ROADMAP.md` y respetar las decisiones congeladas.
+2. M0 está completado; continúa con **M1**.
+3. No empieces por features ni UI: el vertical slice M1 es sampler + CPU/mem/procesos + auth/pairing + redb + TLS + `/health`/`/info`/`/snapshot`/`/processes` + CLI.
+4. No copiar código de Resources. Solo UX y nombres de métricas.
+5. No hacer commit ni push sin pedido explícito.
+
+**Prompt sugerido para la nueva sesión:**
+
+```text
+Continúa Hostmetrics en /home/luisma/dev/active/hostmetrics.
+Lee ROADMAP.md. M0 está completado; ejecuta M1.
+Respeta las decisiones congeladas y no copies código de Resources.
+```

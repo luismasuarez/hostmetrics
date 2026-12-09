@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.95"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+
+[workspace.dependencies]
+# Internal crates used in M0. Adapters are added by the milestone that needs them.
+hostmetrics-model = { path = "crates/hostmetrics-model", version = "0.1.0" }
+hostmetrics-plugin-api = { path = "crates/hostmetrics-plugin-api", version = "0.1.0" }
+
+# Dependencies used in M0. The rest are added by the milestone that needs them.
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+time = { version = "0.3.55", features = ["serde-well-known"] }

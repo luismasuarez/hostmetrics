@@ -1,0 +1,16 @@
+[package]
+name = "hostmetrics-plugin-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Collector SPI and snapshot builder for Hostmetrics plugins"
+
+[dependencies]
+hostmetrics-model = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+
+[lints]
+workspace = true

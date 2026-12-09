@@ -1,0 +1,14 @@
+[package]
+name = "hostmetrics-daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Hostmetrics agent binary"
+
+[[bin]]
+name = "hostmetrics"
+path = "src/main.rs"
+
+[lints]
+workspace = true

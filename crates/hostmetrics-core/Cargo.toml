@@ -1,0 +1,10 @@
+[package]
+name = "hostmetrics-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Sampler, collector registry and policies for Hostmetrics"
+
+[lints]
+workspace = true

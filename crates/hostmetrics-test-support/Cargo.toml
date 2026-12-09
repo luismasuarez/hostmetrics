@@ -1,0 +1,15 @@
+[package]
+name = "hostmetrics-test-support"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Test doubles and fixtures for Hostmetrics"
+
+[dependencies]
+hostmetrics-model = { workspace = true }
+hostmetrics-plugin-api = { workspace = true }
+time = { workspace = true }
+
+[lints]
+workspace = true

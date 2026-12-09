@@ -1,0 +1,10 @@
+[package]
+name = "hostmetrics-collectors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Built-in Linux collectors for Hostmetrics"
+
+[lints]
+workspace = true
