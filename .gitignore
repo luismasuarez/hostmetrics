@@ -4,4 +4,6 @@
 *.pem
 *.key
 *.db
+*.redb
+*.sock
 *.jsonl

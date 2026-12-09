@@ -1,13 +1,28 @@
-//! Hostmetrics agent binary.
-//!
-//! M0 only prints the version. The CLI, configuration, sampler wiring and
-//! graceful shutdown land in M1.
+//! Hostmetrics agent binary: CLI, configuration and process wiring.
 
 #![forbid(unsafe_code)]
 
-fn main() {
-    println!(
-        "hostmetrics {} (M0 complete; daemon lands in M1)",
-        env!("CARGO_PKG_VERSION")
-    );
+mod admin;
+mod app;
+mod bootstrap;
+mod cli;
+mod config;
+mod paths;
+mod telemetry;
+
+use std::process::ExitCode;
+
+use clap::Parser;
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    let cli = cli::Cli::parse();
+
+    match cli::execute(cli).await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("error: {error:#}");
+            ExitCode::FAILURE
+        }
+    }
 }

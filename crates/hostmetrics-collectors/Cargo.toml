@@ -6,5 +6,11 @@ rust-version.workspace = true
 license.workspace = true
 description = "Built-in Linux collectors for Hostmetrics"
 
+[dependencies]
+hostmetrics-model = { workspace = true }
+hostmetrics-plugin-api = { workspace = true }
+sysinfo = { workspace = true }
+time = { workspace = true }
+
 [lints]
 workspace = true

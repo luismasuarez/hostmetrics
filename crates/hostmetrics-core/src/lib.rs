@@ -1,9 +1,18 @@
-//! Core orchestration: sampler, collector registry, scheduling and policies.
+//! Core orchestration: sampler, collector scheduling and backoff.
 //!
-//! Implemented in M1.
+//! The sampler owns all collectors on a dedicated OS thread. It runs each
+//! collector on its own cadence, isolates panics, backs off failing collectors
+//! and publishes immutable snapshots through a `tokio::sync::watch` channel.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-/// Whether the M1 sampler is implemented yet.
-pub const IMPLEMENTED: bool = false;
+mod merge;
+pub mod sampler;
+pub mod schedule;
+
+pub use sampler::{
+    CollectorHealth, CollectorStatus, Sampler, SamplerClient, SamplerConfig, SamplerError,
+    SamplerHandle, SamplerView, ScheduledCollector,
+};
+pub use schedule::Backoff;

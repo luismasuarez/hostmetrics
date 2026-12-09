@@ -10,5 +10,27 @@ description = "Hostmetrics agent binary"
 name = "hostmetrics"
 path = "src/main.rs"
 
+[dependencies]
+hostmetrics-auth = { workspace = true }
+hostmetrics-collectors = { workspace = true }
+hostmetrics-core = { workspace = true }
+hostmetrics-plugin-api = { workspace = true }
+hostmetrics-server = { workspace = true }
+hostmetrics-storage = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+toml = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
 [lints]
 workspace = true

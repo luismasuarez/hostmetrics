@@ -1,0 +1,34 @@
+[Unit]
+Description=Hostmetrics agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hostmetrics
+Group=hostmetrics
+ExecStart=/usr/bin/hostmetrics --config /etc/hostmetrics/config.toml run
+Restart=on-failure
+RestartSec=2s
+StateDirectory=hostmetrics
+StateDirectoryMode=0700
+ConfigurationDirectory=hostmetrics
+ConfigurationDirectoryMode=0755
+UMask=0077
+
+# Baseline hardening. Validate with `systemd-analyze security` before shipping
+# a package; see M3 in ROADMAP.md.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

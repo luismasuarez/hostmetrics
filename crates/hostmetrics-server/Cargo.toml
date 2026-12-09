@@ -6,5 +6,27 @@ rust-version.workspace = true
 license.workspace = true
 description = "HTTP API, authentication and TLS for Hostmetrics"
 
+[dependencies]
+hostmetrics-auth = { workspace = true }
+hostmetrics-core = { workspace = true }
+hostmetrics-model = { workspace = true }
+hostmetrics-storage = { workspace = true }
+axum = { workspace = true }
+axum-server = { workspace = true }
+rcgen = { workspace = true }
+rustls-pki-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tower = { workspace = true }
+
 [lints]
 workspace = true

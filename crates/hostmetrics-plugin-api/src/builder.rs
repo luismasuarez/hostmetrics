@@ -100,6 +100,14 @@ impl SnapshotBuilder {
         self.snapshot.processes = Some(ProcessSnapshot::new(value));
     }
 
+    /// Replaces the host identity.
+    ///
+    /// Collectors that run less often than the CPU or memory collectors can
+    /// use this to refresh uptime and boot time.
+    pub fn set_host(&mut self, value: HostInfo) {
+        self.snapshot.host = value;
+    }
+
     /// Adds a plugin-specific section.
     ///
     /// The encoded value must fit in the configured extension limit. Clients

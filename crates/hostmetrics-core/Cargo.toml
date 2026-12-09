@@ -6,5 +6,17 @@ rust-version.workspace = true
 license.workspace = true
 description = "Sampler, collector registry and policies for Hostmetrics"
 
+[dependencies]
+hostmetrics-model = { workspace = true }
+hostmetrics-plugin-api = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+hostmetrics-test-support = { workspace = true }
+
 [lints]
 workspace = true

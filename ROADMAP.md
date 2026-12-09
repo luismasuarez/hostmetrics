@@ -1,7 +1,7 @@
 # Deep Plan — Hostmetrics (Phase A)
 
-> **Estado:** Phase A cerrada. Phase B iniciada: **M0 completado** el 2026-12-08. Siguiente: **M1**.
-> **Fecha:** 2026-12-08
+> **Estado:** Phase A cerrada. Phase B: **M0 completado** (2026-12-08) y **M1 completado** (2026-12-09). Siguiente: **M2**.
+> **Fecha:** 2026-12-09
 > **Carpeta:** `/home/luisma/dev/active/hostmetrics`
 > **Nota:** el plan nació como “Hostscope”; el nombre definitivo es **Hostmetrics**.
 
@@ -106,6 +106,8 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 
 **Auth:** `Authorization: Bearer <token>`; scopes `read` en v1; `control` reservado. Errores `application/problem+json` (RFC 9457) con `request_id`. `snake_case` en JSON; timestamps RFC 3339 UTC.
 
+**Implementado en M1:** `GET /health`, `POST /api/v1/pair`, `GET /api/v1/info`, `GET /api/v1/snapshot` y `GET /api/v1/processes` con `sort`, `limit` y `offset`. El resto de la tabla llega en M2/M3.
+
 **Pairing:** `hostmetrics pair` genera código `XXXX-XXXX-XXXX`, TTL 5 min, 5 intentos, un solo uso; guarda HMAC-SHA256. QR: `{v, url, fingerprint_sha256, code}`. El servidor devuelve el token una sola vez; la app lo guarda en Keystore.
 
 **TLS:** bind localhost por defecto; `--lan` explícito. SANs: hostname, `localhost`, loopback y todas las IPs locales al generar. Si se regenera el certificado, hay que re-pair.
@@ -125,7 +127,7 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 | Fase | Entregable | Gate |
 |---|---|---|
 | **M0** ✅ | Workspace, lints, CI, `model`, `plugin-api`, `test-support`, `xtask`, ADRs 0001 | `fmt`, `clippy -D warnings`, `test`, `deny`, `audit` (verde 2026-12-08) |
-| **M1** | Sampler + colectores CPU/mem/procesos + auth/pairing + redb + TLS + API `/health`/`/info`/`/snapshot`/`/processes` + CLI + systemd | Flujo real: `init → run → pair → curl` con token; tests de auth/TLS |
+| **M1** ✅ | Sampler + colectores CPU/mem/procesos + auth/pairing + redb + TLS + API `/health`/`/info`/`/snapshot`/`/processes` + CLI + systemd | Flujo real: `init → run → pair → curl` con token; tests de auth/TLS (verde 2026-12-09) |
 | **M2** | Red/discos/GPU/componentes/batería/apps + SSE + OpenAPI + política de redacción + audit + docs | Paridad de datos Linux; OpenAPI lint; SSE; tests de contrato |
 | **M3** | Packaging `.deb`, builds musl x86_64/aarch64, hardening, benches, fuzz, docs de operaciones | `systemd-analyze security`, cross-build, `testssl.sh`, benchmarks |
 | **M4** | App Android Kotlin/Compose | Plan aparte; usa el contrato v1 |
@@ -138,7 +140,19 @@ Dirección de dependencias: `model ← plugin-api ← core/collectors`; `model �
 - CI de GitHub Actions, `deny.toml`, `cargo-audit`, ADR-0001.
 - Gates verdes: `cargo fmt --all --check`, `cargo clippy ... -D warnings`, `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`.
 
-**Siguiente paso: M1.** Vertical slice con sampler, colectores CPU/mem/procesos, auth/pairing, redb, TLS, API base y CLI.
+**M1 completado (2026-12-09):**
+
+- `core`: sampler en hilo dedicado, schedule por colector, backoff 1→60 s, desactivación tras 10 fallos, aislamiento de pánicos, fusión por capacidades y `watch` de solo lectura.
+- `collectors`: host, CPU, memoria (con caché/buffers/swap desde `/proc/meminfo`) y procesos con `sysinfo` 0.40.5.
+- `auth`: pairing con HMAC-SHA256, tokens opacos con SHA-256 en reposo, scopes `read`, rate limit por IP y revocación por dispositivo.
+- `storage`: redb (`devices`, `tokens`, `pairing`, `meta`), `host_id` estable y audit JSONL `0600`.
+- `server`: TLS autofirmado P-256 con SANs, bearer auth, endpoints M1, RFC 9457 con `request_id`, límite de cuerpo 16 KiB.
+- `daemon`: CLI `init/run/pair/devices`, TOML validado, socket local de administración, logs JSON y apagado ordenado.
+- Empaquetado base systemd/sysusers; documentación de API, operación y ADR-0002/0003.
+- Flujo verificado en el host real: `init → run → pair → POST /api/v1/pair → GET /api/v1/snapshot|info|processes` con token; auditoría y limpieza del socket al recibir `SIGTERM`.
+- Gates verdes: `cargo fmt --all --check`, `cargo clippy ... -D warnings`, `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`.
+
+**Siguiente paso: M2.** Red, discos, GPU, componentes, batería, apps, SSE, OpenAPI, política de redacción y ampliación de tests de contrato.
 
 ## 9. Estructura objetivo (resumen)
 
@@ -166,7 +180,7 @@ hostmetrics/
 └─ fuzz/
 ```
 
-Detalle de módulos acordado: `model` (host, cpu, memory, gpu, network, disk, battery, component, process, app, capability, error); `plugin-api` (collector, metadata, builder, capability, error, version); `core` (registry, sampler, schedule, policy, clock, apps, error); `collectors` (system, process, disk, network, gpu, component, battery_linux, meminfo_linux, diskstats_linux, util); `auth` (device, pairing, token, scope, ports, rate_limit, error); `storage` (redb_store, audit, schema, error); `server` (router, state, auth, error, openapi, tls, layers, dto/*, handlers/*); `daemon` (main, cli, config, app, bootstrap, telemetry, signals).
+Detalle de módulos implementados en M1: `core` (sampler, schedule, merge); `collectors` (host, cpu, memory, meminfo_linux, process, util); `auth` (device, pairing, token, scope, store, service, rate_limit, error); `storage` (redb_store, audit, error); `server` (router, state, auth, error, request, handlers, tls); `daemon` (main, cli, config, paths, app, bootstrap, admin, telemetry). M2 amplía los colectores y añade `openapi`, `layers` y `dto`.
 
 ## 10. Riesgos principales
 
@@ -223,15 +237,16 @@ Detalle de módulos acordado: `model` (host, cpu, memory, gpu, network, disk, ba
 ## 12. Handoff para la próxima sesión
 
 1. Leer este `ROADMAP.md` y respetar las decisiones congeladas.
-2. M0 está completado; continúa con **M1**.
-3. No empieces por features ni UI: el vertical slice M1 es sampler + CPU/mem/procesos + auth/pairing + redb + TLS + `/health`/`/info`/`/snapshot`/`/processes` + CLI.
-4. No copiar código de Resources. Solo UX y nombres de métricas.
-5. No hacer commit ni push sin pedido explícito.
+2. M0 y M1 están completados; continúa con **M2**.
+3. M2: colectores de red/discos/GPU/componentes/batería, agrupación de apps, SSE, OpenAPI 3.1, política de redacción y tests de contrato.
+4. Conserva el vertical slice: no rompas `/health`, `/info`, `/snapshot`, `/processes`, el pairing ni el apagado ordenado.
+5. No copiar código de Resources. Solo UX y nombres de métricas.
+6. No hacer commit ni push sin pedido explícito.
 
 **Prompt sugerido para la nueva sesión:**
 
 ```text
 Continúa Hostmetrics en /home/luisma/dev/active/hostmetrics.
-Lee ROADMAP.md. M0 está completado; ejecuta M1.
+Lee ROADMAP.md. M0 y M1 están completados; ejecuta M2.
 Respeta las decisiones congeladas y no copies código de Resources.
 ```

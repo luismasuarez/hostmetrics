@@ -17,11 +17,62 @@ unwrap_used = "deny"
 expect_used = "deny"
 
 [workspace.dependencies]
-# Internal crates used in M0. Adapters are added by the milestone that needs them.
+# Internal crates.
+hostmetrics-auth = { path = "crates/hostmetrics-auth", version = "0.1.0" }
+hostmetrics-collectors = { path = "crates/hostmetrics-collectors", version = "0.1.0" }
+hostmetrics-core = { path = "crates/hostmetrics-core", version = "0.1.0" }
 hostmetrics-model = { path = "crates/hostmetrics-model", version = "0.1.0" }
 hostmetrics-plugin-api = { path = "crates/hostmetrics-plugin-api", version = "0.1.0" }
+hostmetrics-server = { path = "crates/hostmetrics-server", version = "0.1.0" }
+hostmetrics-storage = { path = "crates/hostmetrics-storage", version = "0.1.0" }
+hostmetrics-test-support = { path = "crates/hostmetrics-test-support", version = "0.1.0" }
 
-# Dependencies used in M0. The rest are added by the milestone that needs them.
+# Runtime, HTTP and TLS.
+axum = { version = "0.8.9", default-features = false, features = [
+    "http1",
+    "json",
+    "query",
+    "tokio",
+] }
+axum-server = { version = "0.9.2", features = ["tls-rustls-ring"] }
+tokio = { version = "1.54.1", features = [
+    "fs",
+    "io-util",
+    "macros",
+    "net",
+    "rt-multi-thread",
+    "signal",
+    "sync",
+    "time",
+] }
+tower = { version = "0.5.2", features = ["util"] }
+
+# Sampling, storage and security.
+sysinfo = { version = "0.40.5", default-features = false, features = [
+    "network",
+    "system",
+] }
+redb = "5.0.1"
+rcgen = "0.14.12"
+rustls-pki-types = "1.16.0"
+governor = "0.10.4"
+hmac = "0.12.1"
+sha2 = "0.10.9"
+hex = "0.4.3"
+getrandom = "0.4.4"
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+
+# Configuration, CLI and telemetry.
+clap = { version = "4.6.10", features = ["derive", "env"] }
+toml = "1.2.3"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+
+# Test utilities.
+tempfile = "3.23.0"
+
+# Shared foundation.
+anyhow = "1.0.100"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 thiserror = "2.0.21"
