@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// CPU snapshot for the whole host.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CpuSnapshot {
     /// Aggregate CPU usage, in percent.
@@ -18,6 +19,7 @@ pub struct CpuSnapshot {
 }
 
 /// Metrics for a single logical CPU.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CpuCore {
     /// Zero-based logical CPU index.
@@ -29,6 +31,7 @@ pub struct CpuCore {
 }
 
 /// One, five and fifteen minute load averages.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LoadAverage {
     /// One-minute load average.

@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use hostmetrics_model::{
-    BatterySnapshot, ComponentSnapshot, CpuSnapshot, DiskSnapshot, GpuSnapshot, HostInfo,
+    AppGroup, BatterySnapshot, ComponentSnapshot, CpuSnapshot, DiskSnapshot, GpuSnapshot, HostInfo,
     MemorySnapshot, NetworkSnapshot, ProcessInfo, ProcessSnapshot, Snapshot,
 };
 use serde_json::Value;
@@ -98,6 +98,16 @@ impl SnapshotBuilder {
     /// Sets the process list and derives its total.
     pub fn set_processes(&mut self, value: Vec<ProcessInfo>) {
         self.snapshot.processes = Some(ProcessSnapshot::new(value));
+    }
+
+    /// Replaces the application groups.
+    pub fn set_apps(&mut self, value: Vec<AppGroup>) {
+        self.snapshot.apps = value;
+    }
+
+    /// Appends one application group.
+    pub fn push_app(&mut self, value: AppGroup) {
+        self.snapshot.apps.push(value);
     }
 
     /// Replaces the host identity.

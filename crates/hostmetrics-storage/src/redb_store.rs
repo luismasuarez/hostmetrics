@@ -6,6 +6,7 @@ use hostmetrics_auth::{
     AuthStore, Device, PairingRecord, StoreError, TokenDigest, TokenRecord, fill_random,
 };
 use redb::{Database, ReadableDatabase, ReadableTable, TableDefinition};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::error::StorageError;
@@ -199,6 +200,48 @@ impl RedbStore {
             None => Ok(None),
         }
     }
+
+    fn revoke_tokens_for_device(
+        &self,
+        device_id: Uuid,
+        at: OffsetDateTime,
+    ) -> Result<usize, StorageError> {
+        let digests: Vec<Vec<u8>> = {
+            let transaction = self.db.begin_read()?;
+            let table = transaction.open_table(TOKENS)?;
+            let mut digests = Vec::new();
+            for entry in table.iter()? {
+                let (key, value) = entry?;
+                let record: TokenRecord = serde_json::from_slice(value.value())?;
+                if record.device_id == device_id && record.revoked_at.is_none() {
+                    digests.push(key.value().to_vec());
+                }
+            }
+            digests
+        };
+
+        if digests.is_empty() {
+            return Ok(0);
+        }
+
+        let transaction = self.db.begin_write()?;
+        {
+            let mut table = transaction.open_table(TOKENS)?;
+            for digest in &digests {
+                let encoded = {
+                    let Some(value) = table.get(digest.as_slice())? else {
+                        continue;
+                    };
+                    let mut record: TokenRecord = serde_json::from_slice(value.value())?;
+                    record.revoked_at = Some(at);
+                    serde_json::to_vec(&record)?
+                };
+                table.insert(digest.as_slice(), encoded.as_slice())?;
+            }
+        }
+        transaction.commit()?;
+        Ok(digests.len())
+    }
 }
 
 impl AuthStore for RedbStore {
@@ -236,6 +279,15 @@ impl AuthStore for RedbStore {
 
     fn find_token(&self, digest: &TokenDigest) -> Result<Option<TokenRecord>, StoreError> {
         self.find_token(digest).map_err(StoreError::from)
+    }
+
+    fn revoke_tokens_for_device(
+        &self,
+        device_id: Uuid,
+        at: OffsetDateTime,
+    ) -> Result<usize, StoreError> {
+        self.revoke_tokens_for_device(device_id, at)
+            .map_err(StoreError::from)
     }
 }
 
@@ -407,5 +459,51 @@ mod tests {
             .map(|device| device.name)
             .collect();
         assert_eq!(names, vec!["first", "second"]);
+    }
+
+    #[test]
+    fn revokes_every_token_of_a_device() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = open(&directory);
+        let pixel = device("Pixel");
+        let tablet = device("Tablet");
+        let first = token(pixel.id);
+        let second = token(pixel.id);
+        let foreign = token(tablet.id);
+        let first_digest = TokenDigest::digest("first");
+        let second_digest = TokenDigest::digest("second");
+        let foreign_digest = TokenDigest::digest("foreign");
+        store.put_token(&first_digest, &first).unwrap();
+        store.put_token(&second_digest, &second).unwrap();
+        store.put_token(&foreign_digest, &foreign).unwrap();
+
+        let revoked = store
+            .revoke_tokens_for_device(pixel.id, OffsetDateTime::now_utc())
+            .unwrap();
+        assert_eq!(revoked, 2);
+        assert!(
+            store
+                .find_token(&first_digest)
+                .unwrap()
+                .unwrap()
+                .revoked_at
+                .is_some()
+        );
+        assert!(
+            store
+                .find_token(&second_digest)
+                .unwrap()
+                .unwrap()
+                .revoked_at
+                .is_some()
+        );
+        assert!(
+            store
+                .find_token(&foreign_digest)
+                .unwrap()
+                .unwrap()
+                .revoked_at
+                .is_none()
+        );
     }
 }

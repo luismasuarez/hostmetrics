@@ -11,6 +11,13 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 time = { workspace = true }
+utoipa = { workspace = true, optional = true }
+
+[features]
+default = []
+# Derives `utoipa::ToSchema` on the domain types. It is opt-in so the model
+# stays free of HTTP concerns unless the API layer needs schemas.
+schema = ["dep:utoipa"]
 
 [lints]
 workspace = true

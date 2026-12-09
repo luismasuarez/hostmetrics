@@ -21,6 +21,15 @@ pub(crate) fn non_negative(value: f32) -> f32 {
     }
 }
 
+/// Clamps a non-negative `f64` value, mapping NaN and infinity to zero.
+pub(crate) fn non_negative_f64(value: f64) -> f64 {
+    if value.is_finite() {
+        value.max(0.0)
+    } else {
+        0.0
+    }
+}
+
 /// Converts an `OsStr` into an owned `String`, returning `None` when empty.
 pub(crate) fn os_string(value: &OsStr) -> Option<String> {
     let value = value.to_string_lossy();

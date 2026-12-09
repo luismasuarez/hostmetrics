@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// RAM and swap usage.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MemorySnapshot {
     /// Total physical memory, in bytes.

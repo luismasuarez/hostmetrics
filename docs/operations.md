@@ -15,6 +15,38 @@ El directorio de datos y `tls/` se crean con `0700`. El `data_dir` por defecto
 es `$XDG_DATA_HOME/hostmetrics` o `~/.local/share/hostmetrics`. Usa siempre una
 ruta absoluta en `storage.data_dir`; el daemon rechaza rutas relativas.
 
+## Configuración
+
+El TOML usa `deny_unknown_fields`: una clave desconocida impide arrancar. Las
+secciones de colectores aceptan `enabled` e `interval_secs`:
+
+```toml
+[collectors.cpu]
+enabled = true
+interval_secs = 1
+
+[collectors.apps]
+enabled = true
+
+[privacy]
+redact_cmdline = true
+redact_users = true
+redact_ips = false
+redact_macs = true
+```
+
+- Cadencias por defecto: CPU/memoria/red 1 s; GPU/procesos 2 s;
+  discos/componentes 5 s; batería 10 s.
+- `collectors.apps` exige `collectors.processes.enabled = true`; reutiliza su
+  barrido para no duplicar la tabla de procesos.
+- Los valores de `interval_secs` deben estar entre 1 y 86400.
+- `[privacy]` se aplica en los colectores: `cmdline` y usuarios quedan en
+  `null` por defecto; las IPs se muestran para diagnóstico y las MACs se
+  ocultan. Cambiarlo requiere reiniciar el daemon.
+- Los totales y tasas de E/S de disco se calculan por dispositivo de bloque
+  completo (`/proc/diskstats`), no por partición; un mismo dispositivo montado
+  en varias rutas muestra el mismo contador sin sumar dos veces los sectores.
+
 ## Instalación como usuario
 
 ```bash
@@ -98,11 +130,32 @@ IPs locales detectadas al generarlo.
 
 - Logs operativos: JSON en stderr. Con systemd, `journalctl -u hostmetrics -o cat`.
 - Auditoría: `<data_dir>/audit.jsonl`, una línea JSON por evento.
-- Eventos M1: `server_started`, `pairing_created`, `pairing_succeeded`,
+- Eventos: `server_started`, `pairing_created`, `pairing_succeeded`,
   `pairing_failed`, `pairing_rate_limited`, `auth_failed`, `device_revoked`,
-  `server_stopped`.
+  `token_rotated`, `token_rotation_failed`, `server_stopped`.
 
-La auditoría nunca incluye tokens ni códigos de pairing.
+La auditoría nunca incluye tokens, códigos de pairing ni líneas de comandos.
+
+## OpenAPI
+
+`openapi/openapi.json` se genera desde el código:
+
+```bash
+cargo xtask openapi          # escribe el documento
+cargo xtask openapi --check  # falla si el archivo está desactualizado
+```
+
+El mismo documento se sirve en `GET /openapi.json`. La tarea no abre la base
+de datos ni arranca el daemon. CI ejecuta `--check` para detectar derivas.
+
+## Salud y readiness
+
+- `GET /health`: liveness; no toca sampler ni base de datos.
+- `GET /ready`: `200` si hay un snapshot con antigüedad menor que
+  `max(3 × cadencia máxima, 10 s)`; `503` con problem details en caso
+  contrario.
+- `GET /api/v1/events`: SSE autenticado; primer evento con el snapshot actual,
+  luego uno por snapshot. Keep-alive cada 15 s.
 
 ## Apagado
 
@@ -125,4 +178,8 @@ antigua de la base de datos invalida los tokens emitidos después.
 | 401 tras cambiar de red | La IP nueva no está en los SANs; regenera el certificado y vuelve a hacer pairing. |
 | Un colector aparece `degraded` | `GET /api/v1/info` muestra `last_error`; el sampler reintenta con backoff. |
 | Un colector aparece `disabled` | Falló 10 veces seguidas; reinicia el daemon tras corregir la causa. |
+| `/ready` devuelve 503 | El sampler no ha producido snapshot o el último está viejo; revisa `collectors` en `/api/v1/info`. |
+| `/gpus` devuelve `[]` | No hay driver/GPU compatible con `sysinfo`; la capacidad sigue anunciada en `/info`. |
+| `/batteries` devuelve `[]` | No hay `/sys/class/power_supply` o no hay baterías; es normal en un servidor. |
+| `cmdline` o `user` aparecen en `null` | Es el default de `[privacy]`; habilítalos explícitamente si los necesitas. |
 | Procesos de otros usuarios sin nombre/cmdline | Limitación de permisos de Linux; el agente no eleva privilegios. |

@@ -187,6 +187,44 @@ impl AuthService {
         Ok(self.store.list_devices()?)
     }
 
+    /// Issues a fresh token for a device and revokes every previous token.
+    ///
+    /// The new token is returned exactly once, like the pairing token.
+    pub fn rotate_token(&self, device_id: Uuid) -> Result<PairedDevice, AuthError> {
+        let now = OffsetDateTime::now_utc();
+        let Some(mut device) = self.store.get_device(device_id)? else {
+            return Err(AuthError::DeviceNotFound);
+        };
+        if device.is_revoked() {
+            return Err(AuthError::DeviceRevoked);
+        }
+
+        self.store.revoke_tokens_for_device(device_id, now)?;
+
+        let raw_token = token::generate()?;
+        let digest = TokenDigest::digest(&raw_token);
+        let scopes = device.scopes.clone();
+        let token_record = TokenRecord {
+            id: Uuid::new_v4(),
+            device_id,
+            scopes,
+            created_at: now,
+            expires_at: None,
+            revoked_at: None,
+            last_used_at: Some(now),
+        };
+        self.store.put_token(&digest, &token_record)?;
+
+        device.last_seen_at = now;
+        self.store.put_device(&device)?;
+
+        Ok(PairedDevice {
+            device,
+            token: raw_token,
+            expires_at: None,
+        })
+    }
+
     /// Revokes a device. Its tokens stop authenticating immediately.
     pub fn revoke_device(&self, device_id: Uuid) -> Result<(), AuthError> {
         let Some(mut device) = self.store.get_device(device_id)? else {
@@ -299,6 +337,22 @@ mod tests {
         fn find_token(&self, digest: &TokenDigest) -> Result<Option<TokenRecord>, StoreError> {
             let state = self.state.lock().unwrap();
             Ok(state.tokens.get(digest.as_bytes()).cloned())
+        }
+
+        fn revoke_tokens_for_device(
+            &self,
+            device_id: Uuid,
+            at: OffsetDateTime,
+        ) -> Result<usize, StoreError> {
+            let mut state = self.state.lock().unwrap();
+            let mut revoked = 0;
+            for record in state.tokens.values_mut() {
+                if record.device_id == device_id && record.revoked_at.is_none() {
+                    record.revoked_at = Some(at);
+                    revoked += 1;
+                }
+            }
+            Ok(revoked)
         }
     }
 
@@ -441,6 +495,44 @@ mod tests {
         let (_store, service) = service();
         assert!(matches!(
             service.revoke_device(Uuid::new_v4()),
+            Err(AuthError::DeviceNotFound)
+        ));
+    }
+
+    #[test]
+    fn rotation_issues_a_new_token_and_revokes_the_previous_one() {
+        let (_store, service) = service();
+        let grant = service.create_pairing().unwrap();
+        let paired = pair(&service, &grant.code.replace('-', ""), "Pixel").unwrap();
+
+        let rotated = service.rotate_token(paired.device.id).unwrap();
+        assert_ne!(rotated.token, paired.token);
+        assert_eq!(rotated.device.id, paired.device.id);
+        assert!(matches!(
+            service.authenticate(&paired.token),
+            Err(AuthError::TokenRevoked)
+        ));
+        assert!(service.authenticate(&rotated.token).is_ok());
+    }
+
+    #[test]
+    fn rotating_a_revoked_device_fails() {
+        let (_store, service) = service();
+        let grant = service.create_pairing().unwrap();
+        let paired = pair(&service, &grant.code.replace('-', ""), "Pixel").unwrap();
+        service.revoke_device(paired.device.id).unwrap();
+
+        assert!(matches!(
+            service.rotate_token(paired.device.id),
+            Err(AuthError::DeviceRevoked)
+        ));
+    }
+
+    #[test]
+    fn rotating_an_unknown_device_fails() {
+        let (_store, service) = service();
+        assert!(matches!(
+            service.rotate_token(Uuid::new_v4()),
             Err(AuthError::DeviceNotFound)
         ));
     }

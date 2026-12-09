@@ -26,6 +26,10 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --workspace --all-features
+      - name: OpenAPI drift
+        run: cargo xtask openapi --check
+      - name: OpenAPI lint
+        run: npx --yes @redocly/cli@latest lint openapi/openapi.json
 
   deny:
     name: cargo-deny

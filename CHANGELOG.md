@@ -8,6 +8,33 @@ Todos los cambios relevantes se documentan aquí. El formato sigue
 
 ### Added
 
+#### M2 — colectores Linux, SSE y OpenAPI (2026-12-09)
+
+- `hostmetrics-model`: campo `apps: Vec<AppGroup>` aditivo en `Snapshot`
+  (schema 1), validación de grupos y `ToSchema` opcional tras la feature
+  `schema`.
+- `hostmetrics-plugin-api` / `hostmetrics-core`: `set_apps`, `push_app` y
+  fusión por `Capability::App`; `CollectorHealth::as_str`.
+- `hostmetrics-collectors`: red (sysinfo, tasas por segundo, IPs, MACs y link
+  speed), discos (uso de sysinfo + `/proc/diskstats` sin doble conteo de
+  particiones), GPU, componentes y batería (`/sys/class/power_supply`).
+  Agrupación de apps en el colector de procesos; política `Privacy`
+  configurable.
+- `hostmetrics-auth`: `AuthService::rotate_token` y puerto
+  `revoke_tokens_for_device`.
+- `hostmetrics-storage`: revocación masiva de tokens por dispositivo en redb.
+- `hostmetrics-server`: `/ready`, `/openapi.json`, endpoints por sección,
+  `/apps`, `/processes/{pid}`, SSE `/events` con `watch` + `tokio-stream`,
+  `POST /devices/rotate`, DTOs y OpenAPI 3.1 con `utoipa`/`utoipa-axum`.
+- `hostmetrics-daemon`: configuración de todos los colectores, sección
+  `[privacy]`, validación de cadencias y de `apps` dependiente de procesos.
+- OpenAPI determinista en `openapi/openapi.json`, `cargo xtask openapi` y
+  `--check`; CI verifica la deriva.
+- ADR-0004 (apps en el snapshot), ADR-0005 (OpenAPI desde el código) y
+  ADR-0006 (defaults de privacidad).
+- Tests nuevos de parsers con fixtures reales, colectores, SSE, rotación,
+  redacción, endpoints por sección y OpenAPI determinista.
+
 #### M1 — vertical slice (2026-12-09)
 
 - `hostmetrics-core`: sampler en hilo dedicado, cadencia por colector,
@@ -56,6 +83,10 @@ Todos los cambios relevantes se documentan aquí. El formato sigue
 
 ### Gates
 
+- M2 verde (2026-12-09): `cargo fmt --all --check`,
+  `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
+  `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`,
+  `cargo xtask openapi --check` y `npx @redocly/cli lint openapi/openapi.json`.
 - M1 verde (2026-12-09): `cargo fmt --all --check`,
   `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
   `cargo test --workspace --all-features`, `cargo deny check`, `cargo audit`.

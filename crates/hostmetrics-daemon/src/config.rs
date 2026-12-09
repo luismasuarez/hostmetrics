@@ -22,6 +22,9 @@ pub struct Config {
     /// Collector toggles and cadences.
     #[serde(default)]
     pub collectors: CollectorsConfig,
+    /// Data redaction policy.
+    #[serde(default)]
+    pub privacy: PrivacyConfig,
 }
 
 /// HTTP server settings.
@@ -82,12 +85,68 @@ pub struct CollectorsConfig {
     /// Process table.
     #[serde(default)]
     pub processes: CollectorConfig,
+    /// Application aggregation derived from the process table.
+    #[serde(default)]
+    pub apps: CollectorConfig,
+    /// Network interfaces.
+    #[serde(default)]
+    pub network: CollectorConfig,
+    /// Disks and filesystems.
+    #[serde(default)]
+    pub disks: CollectorConfig,
+    /// GPUs.
+    #[serde(default)]
+    pub gpus: CollectorConfig,
+    /// Temperature sensors.
+    #[serde(default)]
+    pub components: CollectorConfig,
+    /// Batteries and UPS devices.
+    #[serde(default)]
+    pub batteries: CollectorConfig,
 }
 
 impl CollectorsConfig {
     /// Returns whether at least one collector is enabled.
     pub fn any_enabled(&self) -> bool {
-        self.host.enabled || self.cpu.enabled || self.memory.enabled || self.processes.enabled
+        self.host.enabled
+            || self.cpu.enabled
+            || self.memory.enabled
+            || self.processes.enabled
+            || self.apps.enabled
+            || self.network.enabled
+            || self.disks.enabled
+            || self.gpus.enabled
+            || self.components.enabled
+            || self.batteries.enabled
+    }
+}
+
+/// Data redaction policy applied by the collectors.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyConfig {
+    /// Hide process command lines.
+    #[serde(default = "default_true")]
+    pub redact_cmdline: bool,
+    /// Hide process owner names.
+    #[serde(default = "default_true")]
+    pub redact_users: bool,
+    /// Hide network interface IP addresses.
+    #[serde(default)]
+    pub redact_ips: bool,
+    /// Hide network interface MAC addresses.
+    #[serde(default = "default_true")]
+    pub redact_macs: bool,
+}
+
+impl Default for PrivacyConfig {
+    fn default() -> Self {
+        Self {
+            redact_cmdline: true,
+            redact_users: true,
+            redact_ips: false,
+            redact_macs: true,
+        }
     }
 }
 
@@ -172,6 +231,12 @@ impl Config {
             ("cpu", &self.collectors.cpu),
             ("memory", &self.collectors.memory),
             ("processes", &self.collectors.processes),
+            ("apps", &self.collectors.apps),
+            ("network", &self.collectors.network),
+            ("disks", &self.collectors.disks),
+            ("gpus", &self.collectors.gpus),
+            ("components", &self.collectors.components),
+            ("batteries", &self.collectors.batteries),
         ] {
             if let Some(interval) = collector.interval_secs
                 && (!(1..=MAX_INTERVAL_SECS).contains(&interval))
@@ -180,6 +245,11 @@ impl Config {
                     "collectors.{name}.interval_secs must be between 1 and {MAX_INTERVAL_SECS}"
                 )));
             }
+        }
+        if self.collectors.apps.enabled && !self.collectors.processes.enabled {
+            return Err(ConfigError::invalid(
+                "collectors.apps requires collectors.processes to be enabled",
+            ));
         }
         if !self.collectors.any_enabled() {
             return Err(ConfigError::invalid(
@@ -258,6 +328,10 @@ fn default_port() -> u16 {
 }
 
 fn default_enabled() -> bool {
+    true
+}
+
+fn default_true() -> bool {
     true
 }
 
@@ -358,6 +432,52 @@ enabled = true
         let mut config = Config::default();
         config.storage.data_dir = PathBuf::from("relative/data");
         assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn defaults_enable_every_collector_and_safe_privacy() {
+        let config = Config::default();
+        config.validate().unwrap();
+        assert!(config.collectors.apps.enabled);
+        assert!(config.collectors.network.enabled);
+        assert!(config.collectors.disks.enabled);
+        assert!(config.collectors.gpus.enabled);
+        assert!(config.collectors.components.enabled);
+        assert!(config.collectors.batteries.enabled);
+        assert!(config.privacy.redact_cmdline);
+        assert!(config.privacy.redact_users);
+        assert!(!config.privacy.redact_ips);
+        assert!(config.privacy.redact_macs);
+    }
+
+    #[test]
+    fn apps_require_the_process_collector() {
+        let mut config = Config::default();
+        config.collectors.processes.enabled = false;
+        assert!(config.validate().is_err());
+
+        config.collectors.apps.enabled = false;
+        config.validate().unwrap();
+    }
+
+    #[test]
+    fn parses_the_privacy_section() {
+        let raw = r#"
+[privacy]
+redact_cmdline = false
+redact_ips = true
+"#;
+        let config: Config = toml::from_str(raw).unwrap();
+        assert!(!config.privacy.redact_cmdline);
+        assert!(config.privacy.redact_ips);
+        assert!(config.privacy.redact_users);
+        assert!(config.privacy.redact_macs);
+
+        let raw = r#"
+[privacy]
+surprise = true
+"#;
+        assert!(toml::from_str::<Config>(raw).is_err());
     }
 
     #[test]

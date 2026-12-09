@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Metrics for a single GPU.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GpuSnapshot {
     /// Stable identifier, usually the PCI address.

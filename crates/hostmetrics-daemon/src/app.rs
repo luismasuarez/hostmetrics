@@ -6,7 +6,8 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use hostmetrics_auth::AuthService;
 use hostmetrics_collectors::{
-    CpuCollector, HostCollector, MemoryCollector, ProcessCollector, detect_host_info,
+    BatteryCollector, ComponentCollector, CpuCollector, DiskCollector, GpuCollector, HostCollector,
+    MemoryCollector, NetworkCollector, Privacy, ProcessCollector, detect_host_info,
     local_ip_addresses,
 };
 use hostmetrics_core::{Sampler, ScheduledCollector};
@@ -16,7 +17,7 @@ use hostmetrics_storage::{AuditEvent, AuditLog, RedbStore};
 use tokio::sync::watch;
 
 use crate::admin;
-use crate::config::{CollectorConfig, CollectorsConfig, Config};
+use crate::config::{CollectorConfig, CollectorsConfig, Config, PrivacyConfig};
 
 /// Starts the agent and blocks until a signal or server error.
 pub async fn run(config: Config) -> Result<()> {
@@ -36,7 +37,7 @@ pub async fn run(config: Config) -> Result<()> {
         .await
         .context("load the TLS configuration")?;
 
-    let collectors = build_collectors(&config.collectors)?;
+    let collectors = build_collectors(&config.collectors, &config.privacy)?;
     let sampler = Sampler::spawn(host, collectors).context("start the sampler")?;
 
     let state = AppState::new(
@@ -93,7 +94,11 @@ pub async fn run(config: Config) -> Result<()> {
     Ok(())
 }
 
-fn build_collectors(config: &CollectorsConfig) -> Result<Vec<ScheduledCollector>> {
+fn build_collectors(
+    config: &CollectorsConfig,
+    privacy: &PrivacyConfig,
+) -> Result<Vec<ScheduledCollector>> {
+    let privacy = privacy_from(privacy);
     let mut collectors: Vec<ScheduledCollector> = Vec::new();
 
     if config.host.enabled {
@@ -108,11 +113,46 @@ fn build_collectors(config: &CollectorsConfig) -> Result<Vec<ScheduledCollector>
         collectors.push(schedule(Box::new(collector), &config.memory));
     }
     if config.processes.enabled {
-        let collector = ProcessCollector::new().context("create the process collector")?;
+        let collector = ProcessCollector::new()
+            .context("create the process collector")?
+            .with_privacy(privacy)
+            .with_apps(config.apps.enabled);
         collectors.push(schedule(Box::new(collector), &config.processes));
+    }
+    if config.network.enabled {
+        let collector = NetworkCollector::new()
+            .context("create the network collector")?
+            .with_privacy(privacy);
+        collectors.push(schedule(Box::new(collector), &config.network));
+    }
+    if config.disks.enabled {
+        let collector = DiskCollector::new().context("create the disk collector")?;
+        collectors.push(schedule(Box::new(collector), &config.disks));
+    }
+    if config.gpus.enabled {
+        collectors.push(schedule(Box::new(GpuCollector::new()), &config.gpus));
+    }
+    if config.components.enabled {
+        let collector = ComponentCollector::new().context("create the component collector")?;
+        collectors.push(schedule(Box::new(collector), &config.components));
+    }
+    if config.batteries.enabled {
+        collectors.push(schedule(
+            Box::new(BatteryCollector::new()),
+            &config.batteries,
+        ));
     }
 
     Ok(collectors)
+}
+
+fn privacy_from(config: &PrivacyConfig) -> Privacy {
+    Privacy {
+        redact_cmdline: config.redact_cmdline,
+        redact_users: config.redact_users,
+        redact_ips: config.redact_ips,
+        redact_macs: config.redact_macs,
+    }
 }
 
 fn schedule(collector: Box<dyn Collector>, config: &CollectorConfig) -> ScheduledCollector {

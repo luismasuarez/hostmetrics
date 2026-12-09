@@ -35,7 +35,8 @@ pub(crate) fn merge(target: &mut Snapshot, mut source: Snapshot, capabilities: &
                     target.processes = source.processes.take();
                 }
             }
-            Capability::App | Capability::Control => {}
+            Capability::App => target.apps = std::mem::take(&mut source.apps),
+            Capability::Control => {}
         }
     }
 
@@ -155,5 +156,28 @@ mod tests {
         merge(&mut target, source, &[Capability::Gpu]);
 
         assert!(target.gpus.is_empty());
+    }
+
+    #[test]
+    fn merges_apps_only_when_the_capability_is_declared() {
+        let mut target = Snapshot::empty(1, now(), host());
+        let mut source = Snapshot::empty(2, now(), host());
+        source.apps.push(hostmetrics_model::AppGroup {
+            id: "demo".to_owned(),
+            name: "demo".to_owned(),
+            executable: None,
+            pids: vec![7],
+            process_count: 1,
+            cpu_percent: 1.0,
+            memory_bytes: 2,
+            gpu_percent: None,
+        });
+
+        merge(&mut target, source.clone(), &[Capability::Process]);
+        assert!(target.apps.is_empty());
+
+        merge(&mut target, source, &[Capability::App]);
+        assert_eq!(target.apps.len(), 1);
+        assert_eq!(target.apps[0].id, "demo");
     }
 }

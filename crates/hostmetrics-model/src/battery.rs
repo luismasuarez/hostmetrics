@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Metrics for a battery or UPS.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BatterySnapshot {
     /// Stable identifier, for example `BAT0`.

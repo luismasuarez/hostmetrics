@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Metrics for a mounted filesystem or block device.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DiskSnapshot {
     /// Platform identifier, when available.

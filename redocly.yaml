@@ -1,0 +1,7 @@
+extends:
+  - recommended
+
+rules:
+  # Public probes (`/health`, `/ready`, `/openapi.json`) have no meaningful
+  # 4XX response; their contract only distinguishes success from 503/500.
+  operation-4xx-response: off

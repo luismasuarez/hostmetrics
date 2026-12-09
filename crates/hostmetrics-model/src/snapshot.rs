@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use crate::{
-    BatterySnapshot, ComponentSnapshot, CpuSnapshot, DiskSnapshot, GpuSnapshot, HostInfo,
+    AppGroup, BatterySnapshot, ComponentSnapshot, CpuSnapshot, DiskSnapshot, GpuSnapshot, HostInfo,
     MemorySnapshot, NetworkSnapshot, ProcessSnapshot, ValidationError,
 };
 
@@ -14,6 +14,7 @@ use crate::{
 pub const SCHEMA_VERSION: u16 = 1;
 
 /// Complete host snapshot produced by the sampler.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Snapshot {
     /// Schema version of this payload.
@@ -49,7 +50,14 @@ pub struct Snapshot {
     /// Process list, when process collection is enabled.
     #[serde(default)]
     pub processes: Option<ProcessSnapshot>,
+    /// Processes grouped into applications.
+    ///
+    /// Additive field: it was introduced in schema version 1 and clients that
+    /// do not understand it can ignore it.
+    #[serde(default)]
+    pub apps: Vec<AppGroup>,
     /// Plugin-specific sections. Clients must ignore unknown keys.
+    #[cfg_attr(feature = "schema", schema(value_type = Object))]
     #[serde(default)]
     pub extensions: BTreeMap<String, serde_json::Value>,
 }
@@ -70,6 +78,7 @@ impl Snapshot {
             batteries: Vec::new(),
             components: Vec::new(),
             processes: None,
+            apps: Vec::new(),
             extensions: BTreeMap::new(),
         }
     }
@@ -191,6 +200,10 @@ impl Snapshot {
                     validate_percentage("process.gpu_percent", gpu)?;
                 }
             }
+        }
+
+        for app in &self.apps {
+            app.validate()?;
         }
 
         for key in self.extensions.keys() {
@@ -324,5 +337,32 @@ mod tests {
         let value = serde_json::to_value(snapshot).unwrap();
         assert_eq!(value["captured_at"], "2023-11-14T22:13:20Z");
         assert_eq!(value["schema_version"], SCHEMA_VERSION);
+    }
+
+    #[test]
+    fn apps_are_additive_and_validated() {
+        let mut snapshot = valid_snapshot();
+        assert_eq!(
+            serde_json::to_value(&snapshot).unwrap()["apps"],
+            serde_json::json!([])
+        );
+
+        snapshot.apps.push(crate::AppGroup {
+            id: "demo".to_owned(),
+            name: "demo".to_owned(),
+            executable: None,
+            pids: vec![42],
+            process_count: 1,
+            cpu_percent: 3.5,
+            memory_bytes: 1024,
+            gpu_percent: Some(1.0),
+        });
+        snapshot.validate().unwrap();
+
+        snapshot.apps[0].gpu_percent = Some(101.0);
+        assert!(matches!(
+            snapshot.validate(),
+            Err(ValidationError::InvalidPercentage { .. })
+        ));
     }
 }

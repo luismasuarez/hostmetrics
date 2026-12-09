@@ -5,11 +5,12 @@ use axum::http::header::{CONTENT_TYPE, WWW_AUTHENTICATE};
 use axum::http::{HeaderValue, Response, StatusCode};
 use axum::response::IntoResponse;
 use serde::Serialize;
+use utoipa::ToSchema;
 
 use hostmetrics_auth::AuthError;
 
 /// RFC 9457 problem document.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, ToSchema)]
 pub struct ProblemDetails {
     /// Problem type URI.
     #[serde(rename = "type")]
@@ -142,6 +143,16 @@ impl ApiError {
             StatusCode::INTERNAL_SERVER_ERROR,
             "internal-error",
             "Internal Server Error",
+            detail,
+        )
+    }
+
+    /// 503 Service Unavailable.
+    pub fn service_unavailable(detail: impl Into<String>) -> Self {
+        Self::new(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "service-unavailable",
+            "Service Unavailable",
             detail,
         )
     }

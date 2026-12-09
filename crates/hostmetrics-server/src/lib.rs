@@ -10,12 +10,14 @@
 pub mod auth;
 pub mod error;
 pub mod handlers;
+pub mod openapi;
 pub mod request;
 pub mod router;
 pub mod state;
 pub mod tls;
 
 pub use error::{ApiError, ProblemDetails};
+pub use openapi::document_json;
 pub use router::router;
 pub use state::AppState;
 pub use tls::{TlsError, TlsIdentity};

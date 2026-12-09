@@ -63,6 +63,18 @@ pub enum CollectorHealth {
     Disabled,
 }
 
+impl CollectorHealth {
+    /// Returns the stable wire name.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Starting => "starting",
+            Self::Ok => "ok",
+            Self::Degraded => "degraded",
+            Self::Disabled => "disabled",
+        }
+    }
+}
+
 /// Observable state of one collector.
 #[derive(Debug, Clone, Serialize)]
 pub struct CollectorStatus {

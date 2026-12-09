@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::ValidationError;
 
 /// Processes grouped into a logical application.
+#[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AppGroup {
     /// Stable identifier derived from the executable or process name.

@@ -9,7 +9,7 @@ description = "HTTP API, authentication and TLS for Hostmetrics"
 [dependencies]
 hostmetrics-auth = { workspace = true }
 hostmetrics-core = { workspace = true }
-hostmetrics-model = { workspace = true }
+hostmetrics-model = { workspace = true, features = ["schema"] }
 hostmetrics-storage = { workspace = true }
 axum = { workspace = true }
 axum-server = { workspace = true }
@@ -21,7 +21,10 @@ sha2 = { workspace = true }
 thiserror = { workspace = true }
 time = { workspace = true }
 tokio = { workspace = true }
+tokio-stream = { workspace = true }
 tracing = { workspace = true }
+utoipa = { workspace = true }
+utoipa-axum = { workspace = true }
 uuid = { workspace = true }
 
 [dev-dependencies]

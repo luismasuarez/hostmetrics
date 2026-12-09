@@ -22,6 +22,8 @@ pub struct AppState {
     pub started_at: OffsetDateTime,
     /// Per-IP pairing limiter.
     pub pair_limiter: Arc<PairRateLimiter>,
+    /// Serialized OpenAPI document served by `/openapi.json`.
+    pub openapi: Arc<String>,
 }
 
 impl AppState {
@@ -39,7 +41,14 @@ impl AppState {
             host_id: host_id.into(),
             started_at: OffsetDateTime::now_utc(),
             pair_limiter: Arc::new(PairRateLimiter::new()),
+            openapi: Arc::new(String::new()),
         }
+    }
+
+    /// Attaches the serialized OpenAPI document served by the router.
+    pub fn with_openapi(mut self, document: impl Into<String>) -> Self {
+        self.openapi = Arc::new(document.into());
+        self
     }
 
     /// Whole seconds since the server started.

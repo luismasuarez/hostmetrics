@@ -1,12 +1,12 @@
 //! Persistence port for pairing records, devices and tokens.
 
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::device::Device;
 use crate::error::StoreError;
 use crate::pairing::PairingRecord;
 use crate::token::{TokenDigest, TokenRecord};
-
 /// Persistence operations required by [`AuthService`](crate::AuthService).
 ///
 /// Implementations must be safe to share across threads. The redb adapter in
@@ -38,4 +38,15 @@ pub trait AuthStore: Send + Sync {
 
     /// Looks up a token record by digest.
     fn find_token(&self, digest: &TokenDigest) -> Result<Option<TokenRecord>, StoreError>;
+
+    /// Revokes every active token that belongs to `device_id`.
+    ///
+    /// Returns how many token records were revoked. The new token is written
+    /// separately, so a failure here never leaves the device without a token
+    /// by surprise: rotation only proceeds when this operation succeeds.
+    fn revoke_tokens_for_device(
+        &self,
+        device_id: Uuid,
+        at: OffsetDateTime,
+    ) -> Result<usize, StoreError>;
 }
